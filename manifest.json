@@ -1,0 +1,10 @@
+{
+  "name": "نظام الحضور الذكي",
+  "short_name": "الحضور الذكي",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#09122B",
+  "theme_color": "#1D4ED8"
+}
