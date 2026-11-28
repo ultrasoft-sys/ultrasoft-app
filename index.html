@@ -3,1424 +3,431 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>نظام الحضور الذكي</title>
+<title>نظام الحضور الذكي — النسخة الإنتاجية الآمنة</title>
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <style>
 :root{
   --bg:#F4F7FB;--sf:#FFFFFF;--ink:#0F172A;--mu:#5B677E;--ln:#DCE3F0;
-  --br:#1D4ED8;--br2:#1E40AF;--onbr:#FFFFFF;--brt:#E8F0FE;
-  --ac:#0D9488;--act:#CCFBF1;
-  --ok:#0F766E;--okt:#DCFCE7;--okink:#15803D;
-  --lt:#B45309;--ltt:#FEF3C7;
-  --bd:#BE123C;--bdt:#FFE4E6;
-  --sh:0 4px 16px rgba(15,23,42,.06);
-  color-scheme:light;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#090E1A;--sf:#111827;--ink:#F1F5F9;--mu:#94A3B8;--ln:#1F2A44;
-    --br:#60A5FA;--br2:#3B82F6;--onbr:#090E1A;--brt:#172554;
-    --ac:#2DD4BF;--act:#134E4A;
-    --ok:#34D399;--okt:#064E3B;--okink:#34D399;
-    --lt:#FBBF24;--ltt:#451A03;
-    --bd:#FB7185;--bdt:#4C0519;
-    --sh:0 4px 18px rgba(0,0,0,.35);
-    color-scheme:dark;
-  }
+  --br:#1D4ED8;--onbr:#FFFFFF;--brt:#E8F0FE;--ac:#0D9488;--ok:#0F766E;--okt:#DCFCE7;--okink:#15803D;
+  --lt:#B45309;--ltt:#FEF3C7;--bd:#BE123C;--bdt:#FFE4E6;--sh:0 4px 16px rgba(15,23,42,.06);color-scheme:light;
 }
 :root[data-theme="dark"]{
   --bg:#090E1A;--sf:#111827;--ink:#F1F5F9;--mu:#94A3B8;--ln:#1F2A44;
-  --br:#60A5FA;--br2:#3B82F6;--onbr:#090E1A;--brt:#172554;
-  --ac:#2DD4BF;--act:#134E4A;
-  --ok:#34D399;--okt:#064E3B;--okink:#34D399;
-  --lt:#FBBF24;--ltt:#451A03;
-  --bd:#FB7185;--bdt:#4C0519;
-  --sh:0 4px 18px rgba(0,0,0,.35);
-  color-scheme:dark;
+  --br:#60A5FA;--onbr:#090E1A;--brt:#172554;--ac:#2DD4BF;--ok:#34D399;--okt:#064E3B;--okink:#34D399;
+  --lt:#FBBF24;--ltt:#451A03;--bd:#FB7185;--bdt:#4C0519;--sh:0 4px 18px rgba(0,0,0,.35);color-scheme:dark;
 }
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*,*::before,*::after{box-sizing:inherit}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 15.5px/1.68 "IBM Plex Sans Arabic",Tahoma,sans-serif;-webkit-font-smoothing:antialiased}
-.tb{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;background:var(--sf);border-bottom:1px solid var(--ln);padding:6px 10px;min-height:58px;box-shadow:0 1px 6px rgba(15,23,42,.04)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15.5px/1.68 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+.tb{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;background:var(--sf);border-bottom:1px solid var(--ln);padding:6px 10px;min-height:58px}
 .tt{font-size:17px;font-weight:700;margin:0 6px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ib{position:relative;width:42px;height:42px;display:grid;place-items:center;border:0;background:transparent;color:var(--ink);border-radius:12px;cursor:pointer;transition:background .15s}
+.ib{position:relative;width:42px;height:42px;display:grid;place-items:center;border:0;background:transparent;color:var(--ink);border-radius:12px;cursor:pointer}
 .ib:hover{background:var(--bg)}
 .bg{position:absolute;top:2px;inset-inline-end:2px;min-width:19px;height:19px;border-radius:10px;background:var(--bd);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
-.ov{position:fixed;inset:0;background:rgba(9,14,26,.55);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .25s;z-index:25}
+.ov{position:fixed;inset:0;background:rgba(9,14,26,.55);opacity:0;pointer-events:none;transition:opacity .25s;z-index:25}
 .ov.on{opacity:1;pointer-events:auto}
-.sb{position:fixed;top:0;bottom:0;inset-inline-start:0;width:292px;max-width:86vw;z-index:30;background:linear-gradient(175deg,#0B1633 0%,#132758 55%,#0F294A 100%);color:#EFF6FF;padding:0;display:flex;flex-direction:column;transform:translateX(100%);visibility:hidden;transition:transform .25s,visibility 0s .25s;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.sb{position:fixed;top:0;bottom:0;inset-inline-start:0;width:288px;max-width:85vw;z-index:30;background:linear-gradient(175deg,#0B1633,#132758,#0F294A);color:#EFF6FF;display:flex;flex-direction:column;transform:translateX(100%);visibility:hidden;transition:transform .25s,visibility 0s .25s}
 .sb.open{transform:none;visibility:visible;transition:transform .25s}
-.sb-head{background:linear-gradient(135deg,#1D4ED8,#0D9488);padding:calc(18px + env(safe-area-inset-top,0px)) 16px 16px;display:flex;gap:12px;align-items:center}
-.sb-head .avs{width:48px;height:48px;background:rgba(255,255,255,.22);color:#fff;border:2px solid rgba(255,255,255,.45)}
-.sb-head b{display:block;font-size:16px;color:#fff;line-height:1.3}
-.sb-head small{display:block;color:rgba(255,255,255,.88);font-size:12px;line-height:1.4}
+.sb-head{background:linear-gradient(135deg,#1D4ED8,#0D9488);padding:18px 16px;display:flex;gap:12px;align-items:center}
+.sb-head b{display:block;font-size:16px;color:#fff}.sb-head small{display:block;color:rgba(255,255,255,.88);font-size:12px}
 nav{display:flex;flex-direction:column;gap:2px;flex:1;overflow:auto;padding:10px 12px}
-.ni{display:flex;align-items:center;gap:10px;font:inherit;font-size:14.5px;border:0;background:transparent;color:#CBD5E1;padding:10px 12px;border-radius:11px;cursor:pointer;text-align:start;width:100%;transition:background .15s,color .15s}
-.ni:hover{background:rgba(255,255,255,.08);color:#fff}
-.ni svg{flex:none}
+.ni{display:flex;align-items:center;gap:10px;font:inherit;font-size:14.5px;border:0;background:transparent;color:#CBD5E1;padding:10px 12px;border-radius:11px;cursor:pointer;text-align:start;width:100%}
 .ni[aria-current="true"]{background:rgba(255,255,255,.16);color:#fff;font-weight:600;box-shadow:inset -3px 0 0 #2DD4BF}
-.sb-foot{padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.12);font-size:12px;color:#94A3B8;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.mn{padding:16px;max-width:1140px;margin:0 auto}
-.ph{max-width:540px;margin:0 auto}
+.sb-foot{padding:10px 14px;border-top:1px solid rgba(255,255,255,.12);font-size:12px;color:#94A3B8;display:flex;align-items:center;justify-content:space-between}
+.mn{padding:16px;max-width:1120px;margin:0 auto}.ph{max-width:540px;margin:0 auto}
 .pt{margin:0;font-size:22px;font-weight:700}.ps{color:var(--mu);margin:2px 0 14px;font-size:14px}
-h2{font-size:16.5px;margin:0 0 12px;font-weight:700}
-.h3{font-size:15.5px;font-weight:700;margin:18px 0 10px}
-.mu{color:var(--mu)}.sm{font-size:13px}.c{text-align:center}
+h2{font-size:16.5px;margin:0 0 12px;font-weight:700}.mu{color:var(--mu)}.sm{font-size:13px}.c{text-align:center}
 .card{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:var(--sh)}
-.pc{text-align:center}
 .g2,.g3{display:grid;gap:12px;align-items:start}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
-@media(max-width:720px){.g2{grid-template-columns:1fr}}
-@media(max-width:580px){.g3{grid-template-columns:1fr}}.g2>*,.g3>*{min-width:0}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:6px;margin-bottom:14px;box-shadow:var(--sh)}
-.tab{font:inherit;font-size:14px;font-weight:600;border:0;background:transparent;color:var(--mu);padding:8px 14px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s}
-.tab:hover{color:var(--ink);background:var(--bg)}
-.tab[aria-selected="true"]{background:var(--br);color:var(--onbr);box-shadow:0 3px 10px rgba(29,78,216,.22)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:12px}
-.card .kpis{margin-bottom:0}
-.kpi{border-radius:13px;padding:11px 14px;font-size:13.5px;font-weight:500}.kpi b{display:block;font-size:24px;line-height:1.25;font-weight:700}
+@media(max-width:720px){.g2,.g3{grid-template-columns:1fr}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:6px;margin-bottom:14px}
+.tab{font:inherit;font-size:14px;font-weight:600;border:0;background:transparent;color:var(--mu);padding:8px 14px;border-radius:10px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--br);color:var(--onbr)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin-bottom:12px}
+.kpi{border-radius:13px;padding:11px 14px;font-size:13.5px}.kpi b{display:block;font-size:24px;line-height:1.25}
 .kpi.ok{background:var(--okt);color:var(--okink)}.kpi.lt{background:var(--ltt);color:var(--lt)}.kpi.bd{background:var(--bdt);color:var(--bd)}.kpi.br{background:var(--brt);color:var(--br)}
 .b{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12.5px;font-weight:600}
 .b.ok{background:var(--okt);color:var(--okink)}.b.late{background:var(--ltt);color:var(--lt)}.b.bad{background:var(--bdt);color:var(--bd)}.b.br{background:var(--brt);color:var(--br)}
-.tw{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:14.5px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14.5px}
 th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--ln);white-space:nowrap;vertical-align:top}
-th{font-weight:600;color:var(--mu);font-size:13.5px}
-.wr{white-space:normal;min-width:220px}
-.btn{font:inherit;font-weight:600;border:0;border-radius:11px;padding:9px 16px;background:var(--br);color:var(--onbr);cursor:pointer;display:inline-flex;gap:6px;align-items:center;transition:opacity .15s,transform .1s}
-.btn:hover{opacity:.92}.btn:active{transform:scale(.98)}
-.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--ln)}
-.btn.sec:hover{background:var(--bg)}
-.btn.ac{background:var(--ac);color:#fff}
-.btn.danger{background:var(--bd);color:#fff}
-.btn.sm{padding:4px 12px;font-size:13px;border-radius:9px}.wide{width:100%;justify-content:center}
+th{font-weight:600;color:var(--mu);font-size:13.5px}.wr{white-space:normal;min-width:210px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:11px;padding:9px 16px;background:var(--br);color:var(--onbr);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--ln)}.btn.ac{background:var(--ac);color:#fff}.btn.sm{padding:4px 12px;font-size:13px;border-radius:9px}.wide{width:100%;justify-content:center}
 .btn:disabled{opacity:.48;cursor:not-allowed}
-:focus-visible{outline:3px solid var(--br);outline-offset:2px}
-.chips{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
-.chip{font:inherit;font-size:13px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);padding:4px 13px;border-radius:99px;cursor:pointer;transition:all .15s}
-.chip[aria-pressed="true"]{background:var(--br);color:var(--onbr);border-color:var(--br);font-weight:600}
 label{display:block;font-size:13.5px;color:var(--mu);margin:10px 0 4px;font-weight:500}
 input,select,textarea{font:inherit;width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--ink)}
-td input,td select{padding:5px 8px;min-width:90px}
-input:disabled,select:disabled{opacity:.5}
-input[type=range]{padding:0;accent-color:var(--br)}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--br);vertical-align:middle;margin-inline-end:6px}
 .note{background:var(--brt);color:var(--br);border-radius:12px;padding:10px 14px;font-size:13.5px;margin:0 0 12px;border-inline-start:3px solid var(--br)}
+.note.ok-box{background:var(--okt);color:var(--okink);border-inline-start-color:var(--okink)}
 .note.warn-box{background:var(--ltt);color:var(--lt);border-inline-start-color:var(--lt)}
 .note.bad-box{background:var(--bdt);color:var(--bd);border-inline-start-color:var(--bd)}
-.note.ok-box{background:var(--okt);color:var(--okink);border-inline-start-color:var(--okink)}
-.avl{width:92px;height:92px;border-radius:50%;background:var(--brt);color:var(--br);display:grid;place-items:center;margin:0 auto 10px;overflow:hidden;flex:none;border:3px solid var(--ln)}
-.avs{width:36px;height:36px;border-radius:50%;background:var(--brt);color:var(--br);display:grid;place-items:center;overflow:hidden;flex:none}
-.avi{width:100%;height:100%;object-fit:cover;display:block}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;margin:14px 0}
-.tile{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:12px 8px}
-.tile.ok{color:var(--okink);border-color:var(--okt)}.tile.bad{color:var(--bd);border-color:var(--bdt)}.tile .mu{margin-top:2px}
-.warn{color:var(--bd);font-weight:600;text-align:center;margin:0 0 14px}
-.pill{width:100%;border:0;border-radius:99px;padding:15px;font:inherit;font-size:17px;font-weight:700;background:linear-gradient(135deg,var(--br),var(--ac));color:#fff;cursor:pointer;display:flex;gap:8px;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(29,78,216,.28);transition:transform .12s,opacity .15s}
-.pill:active{transform:scale(.99)}
-.pill:disabled{background:var(--ln);color:var(--mu);cursor:not-allowed;box-shadow:none}
+.tile{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:12px 8px}.tile.ok{color:var(--okink);border-color:var(--okt)}.tile.bad{color:var(--bd);border-color:var(--bdt)}
+.pill{width:100%;border:0;border-radius:99px;padding:15px;font:inherit;font-size:17px;font-weight:700;background:linear-gradient(135deg,var(--br),var(--ac));color:#fff;cursor:pointer;display:flex;gap:8px;align-items:center;justify-content:center}
+.pill:disabled{background:var(--ln);color:var(--mu);cursor:not-allowed}
 .per{display:flex;align-items:center;gap:12px}
-.tag{background:var(--ok);color:#fff;border-radius:9px;padding:4px 12px;font-size:13px;font-weight:600;flex:none}
-.tag.inc{background:var(--lt)}
-.num{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#F59E0B,#D97706);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
-.num.inc{background:linear-gradient(135deg,#E11D48,#BE123C)}
-.tl{position:relative;height:30px;direction:ltr;border-radius:8px;overflow:hidden;background:repeating-linear-gradient(90deg,var(--brt) 0 calc(16.66% - 1px),var(--ln) calc(16.66% - 1px) 16.66%)}
-.tl i{position:absolute;top:0;bottom:0;background:var(--br);opacity:.85}
-.tlx{display:flex;justify-content:space-between;direction:ltr;font-size:11px;color:var(--mu);margin-top:3px}
-.bars{display:flex;gap:4px;align-items:flex-end;height:120px}
-.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--mu);min-width:0}
-.bar i{display:block;width:100%;max-width:22px;background:var(--lt);border-radius:4px 4px 0 0;min-height:3px}
-.bar.ab i{background:var(--bd);height:100%;opacity:.4}
-ul.sl{margin:0;padding-inline-start:20px}ul.sl li{margin:6px 0}
-.codebox{direction:ltr;text-align:left;background:#0F172A;color:#E2E8F0;padding:12px;border-radius:12px;font-family:monospace;font-size:12.5px;overflow:auto;white-space:pre}
-/* Login screen */
-.lgn{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(150deg,#09122B 0%,#132B66 55%,#0C4A6E 100%);position:relative;overflow:hidden}
-.bgf{position:absolute;inset-inline-start:-110px;bottom:-120px;color:rgba(255,255,255,.06);pointer-events:none}
-.lcard{position:relative;width:100%;max-width:420px;background:var(--sf);border-radius:22px;padding:30px 26px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
-.fp-logo{width:82px;height:82px;border-radius:22px;margin:0 auto 14px;background:linear-gradient(135deg,#1D4ED8,#0D9488);display:grid;place-items:center;color:#fff;box-shadow:0 10px 26px rgba(29,78,216,.35);position:relative;overflow:hidden}
-.fp-logo img{width:100%;height:100%;object-fit:cover;display:block}
-.fp-logo::after{content:'';position:absolute;inset:-5px;border-radius:26px;border:2px solid rgba(13,148,136,.32);pointer-events:none}
-.lcard h1{font-size:23px;margin:4px 0 0;text-align:center}
-.lcard .sub{text-align:center;color:var(--mu);margin:3px 0 18px;font-size:14px}
-.err{color:var(--bd);font-weight:600;min-height:24px;margin:8px 0;font-size:13.5px}
-.sync-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--okt);color:var(--okink);font-weight:600;margin:0 auto 10px}
-.sync-pill.off{background:var(--bg);color:var(--mu)}
-/* Modals */
-.modal{position:fixed;inset:0;background:rgba(9,14,26,.6);backdrop-filter:blur(3px);display:grid;place-items:center;padding:18px;z-index:38}
-.modal[hidden]{display:none}
-.mbox{background:var(--sf);color:var(--ink);border-radius:18px;padding:22px;max-width:540px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.35)}
-.mbox h2{margin-top:0}
+.lgn{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(150deg,#09122B 0%,#132B66 55%,#0C4A6E 100%)}
+.lcard{width:100%;max-width:430px;background:var(--sf);border-radius:22px;padding:28px 26px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.fp-logo{width:80px;height:80px;border-radius:22px;margin:0 auto 12px;background:linear-gradient(135deg,#1D4ED8,#0D9488);display:grid;place-items:center;color:#fff;overflow:hidden}
+.fp-logo img{width:100%;height:100%;object-fit:cover}
+.lcard h1{font-size:23px;margin:4px 0 0;text-align:center}.lcard .sub{text-align:center;color:var(--mu);margin:3px 0 16px;font-size:14px}
+.err{color:var(--bd);font-weight:600;min-height:22px;margin:8px 0;font-size:13.5px}
 .priv-sec{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:11px 13px;margin-bottom:9px}
-.priv-sec b{display:block;color:var(--br);margin-bottom:3px;font-size:14px}
-.priv-sec p{margin:0;font-size:13.5px;line-height:1.65;color:var(--ink)}
-.opt-card{display:flex;align-items:center;gap:14px;width:100%;text-align:start;background:var(--bg);border:1.5px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;font:inherit;color:var(--ink);transition:border-color .15s,background .15s}
-.opt-card:hover{border-color:var(--br);background:var(--brt)}
-.opt-ic{width:46px;height:46px;border-radius:12px;background:var(--br);color:#fff;display:grid;place-items:center;flex:none}
-.opt-ic.ac{background:var(--ac)}
-/* Chat UI */
-.chat-wrap{display:grid;grid-template-columns:260px 1fr;gap:12px;align-items:start}
-@media(max-width:740px){.chat-wrap{grid-template-columns:1fr}}
-.chat-list{display:flex;flex-direction:column;gap:6px;max-height:460px;overflow:auto}
-.chat-item{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);cursor:pointer;text-align:start;font:inherit;color:var(--ink);width:100%}
-.chat-item.on{border-color:var(--br);background:var(--brt)}
-.chat-box{display:flex;flex-direction:column;gap:8px;max-height:360px;overflow:auto;padding:12px;background:var(--bg);border-radius:12px;border:1px solid var(--ln);margin-bottom:10px}
-.msg{max-width:82%;padding:9px 13px;border-radius:14px;font-size:14px;line-height:1.55}
-.msg.me{align-self:flex-start;background:var(--br);color:#fff;border-bottom-right-radius:4px}
-.msg.them{align-self:flex-end;background:var(--sf);color:var(--ink);border:1px solid var(--ln);border-bottom-left-radius:4px}
-.msg small{display:block;opacity:.78;font-size:11.5px;margin-top:3px}
-.search-bar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
-.search-bar input{flex:1;min-width:220px}
-#toast{position:fixed;inset-inline:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));margin:auto;width:max-content;max-width:92%;padding:11px 18px;border-radius:12px;background:var(--ink);color:var(--bg);opacity:0;transition:opacity .2s;pointer-events:none;font-weight:600;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.priv-sec b{display:block;color:var(--br);margin-bottom:3px;font-size:14px}.priv-sec p{margin:0;font-size:13.5px}
+.chat-box{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow:auto;padding:12px;background:var(--bg);border-radius:12px;border:1px solid var(--ln);margin-bottom:10px}
+.msg{max-width:82%;padding:9px 13px;border-radius:14px;font-size:14px}
+.msg.me{align-self:flex-start;background:var(--br);color:#fff}.msg.them{align-self:flex-end;background:var(--sf);border:1px solid var(--ln)}
+.modal{position:fixed;inset:0;background:rgba(9,14,26,.6);display:grid;place-items:center;padding:18px;z-index:40}.modal[hidden]{display:none}
+.mbox{background:var(--sf);color:var(--ink);border-radius:18px;padding:22px;max-width:460px;width:100%;max-height:86vh;overflow:auto}
+#toast{position:fixed;inset-inline:0;bottom:18px;margin:auto;width:max-content;max-width:92%;padding:11px 18px;border-radius:12px;background:var(--ink);color:var(--bg);opacity:0;transition:opacity .2s;pointer-events:none;font-weight:600;z-index:50}
 #toast.on{opacity:1}#toast.bad{background:var(--bd);color:#fff}#toast.ok{background:var(--ok);color:#fff}
-#dlg{position:fixed;inset:0;background:rgba(9,14,26,.6);display:grid;place-items:center;padding:20px;z-index:45}
-#dlg[hidden]{display:none}
-.dbox{background:var(--sf);color:var(--ink);border-radius:16px;padding:20px;max-width:390px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.35)}
-.dbox p{margin-top:0}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="root"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<div id="dlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="dlgm"><div class="dbox"><p id="dlgm"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn sec" id="dlgn">تراجع</button><button type="button" class="btn" id="dlgy">تأكيد</button></div></div></div>
-<div id="reqModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="rmt">
+<div id="reqModal" class="modal" hidden role="dialog" aria-modal="true">
   <div class="mbox">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><h2 id="rmt" style="margin:0">إضافة طلب جديد</h2><button type="button" class="btn sm sec" onclick="closeModal('reqModal')">إغلاق</button></div>
-    <p class="mu sm" style="margin-top:0">اختر نوع الطلب الذي ترغب بتقديمه:</p>
-    <button type="button" class="opt-card" onclick="closeModal('reqModal');navTo('lv')"><span class="opt-ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></span><div><b>طلب إجازة</b><div class="mu sm">سنوية، مرضية مع مرفق طبي، طارئة، أو أخرى</div></div></button>
-    <button type="button" class="opt-card" onclick="closeModal('reqModal');navTo('req')"><span class="opt-ic ac"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 6v6l4 2M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z"/></svg></span><div><b>تصحيح حضور أو استئذان</b><div class="mu sm">تصحيح بصمة نفس اليوم أو طلب استئذان خلال الدوام</div></div></button>
-  </div>
-</div>
-<div id="privModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="pmt">
-  <div class="mbox">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><h2 id="pmt" style="margin:0">سياسة الخصوصية وأمان البيانات ولوائح الاستخدام</h2><button type="button" class="btn sm sec" onclick="closeModal('privModal')">إغلاق</button></div>
-    <div id="privBody"></div>
-    <p style="margin:14px 0 0;text-align:end"><button type="button" class="btn" onclick="closeModal('privModal')">إغلاق</button></p>
-  </div>
-</div>
-<div id="sysAlert" class="modal" hidden role="alertdialog" aria-modal="true" aria-labelledby="sat">
-  <div class="mbox">
-    <h2 id="sat" style="color:var(--bd);margin-top:0">تنبيه أمان من النظام</h2>
-    <p id="sam"></p>
-    <p style="margin:14px 0 0;text-align:end"><button type="button" class="btn" onclick="closeModal('sysAlert')">حسناً</button></p>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0">إضافة طلب جديد</h2><button type="button" class="btn sm sec" onclick="closeModal('reqModal')">إغلاق</button></div>
+    <p><button type="button" class="btn wide" onclick="closeModal('reqModal');navTo('lv')">طلب إجازة</button></p>
+    <p style="margin-bottom:0"><button type="button" class="btn ac wide" onclick="closeModal('reqModal');navTo('req')">تصحيح حضور (نفس اليوم) أو استئذان</button></p>
   </div>
 </div>
 <script>
+/* ============================================================================
+   إعدادات الاتصال الآمن بـ Supabase (Supabase Auth + RLS)
+   ضع المفتاح العام (anon / publishable key) أدناه بعد تنفيذ schema-rls.sql.
+   ملاحظة: المفتاح العام آمن تماماً عند تفعيل Supabase Auth وسياسات RLS المرفقة.
+   ============================================================================ */
+const SUPABASE_URL = 'https://iymnvynontagnsphxlct.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_LL1Jbi6QEa_6E0Y7U2oV7Q_DYrh4dge';
+
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const FRAMED=!!(window.claude&&window.claude.use);
-const PRIV_HTML=`<p class="mu sm" style="margin-top:0">تلتزم المنشأة بأعلى معايير الخصوصية والأمان لحماية بيانات موظفيها، وتُعد الموافقة على هذه السياسة التزاماً صريحاً بالبنود الآتية:</p>
-<div class="priv-sec"><b>1. الغرض من جمع بيانات الموقع الجغرافي (GPS)</b><p>يقتصر جمع بيانات الموقع الجغرافي على التحقق الفوري لحظة تسجيل الحضور والانصراف فقط، وذلك لغرض تنظيم الدوام وتحسين جودة وكفاءة العمل داخل الفروع وخارج الشركة (المهام الميدانية والخارجية). لا يقوم النظام بتتبع الموظف في الخلفية أو خارج لحظة التحضير إطلاقاً.</p></div>
-<div class="priv-sec"><b>2. شرط تشغيل خدمة الموقع الإلزامي</b><p>يوافق الموظف على تفعيل خدمة الموقع الجغرافي (GPS) في هاتفه أثناء التحضير؛ وفي حال كان الموقع مغلقاً أو غير مرتبط بالهاتف، يتوقف خيار التحضير ولا يمكن تسجيل الحضور أو الانصراف نهائياً حتى يتم تشغيل الموقع.</p></div>
-<div class="priv-sec"><b>3. التزام الشركة بأمان وسرية بيانات الموظف</b><p>بيانات الموظف الشخصية والوظيفية أمانة تحظى بأولوية قصوى؛ وتلتزم الشركة بالحفاظ على جميع بياناته في بيئة آمنة ومحمية، وعدم مشاركتها أو بيعها أو إتاحتها لأي طرف خارجي غير مخوّل. كما تقتصر صلاحية الاطلاع على رقم الهوية والتقارير الطبية وجهة الطوارئ على المختصين في الموارد البشرية ومدير النظام فقط.</p></div>
-<div class="priv-sec"><b>4. ربط الجهاز الواحد وضوابط الانضباط</b><p>يُربط حساب كل موظف بجهاز هاتف واحد معتمد لضمان العدالة ومنع التحضير بالنيابة. وفي حال تغيير الجهاز، يلزم التواصل مع الموارد البشرية أو مدير النظام لإعادة الربط، مع الالتزام بأوقات الدوام المقررة وفهم أن الانصراف قبل انتهاء الفترة يُسجَّل «فترة عمل غير مكتملة» وأن التصحيح متاح في نفس اليوم فقط.</p></div>
-<div class="priv-sec"><b>5. لائحة العمل والإجازات السنوية والمرضية</b><p>يوافق الموظف على ضوابط العمل والإجازات السنوية والمرضية والطارئة، وآلية الاستحقاق والترحيل السنوي المعتمدة من الموارد البشرية، ومسار الموافقات التسلسلي (مدير الفرع ثم الموارد البشرية)، وحق الإدارة في مراجعة التقارير الطبية المرفقة.</p></div>
-<div class="priv-sec"><b>6. خصوصية المراسلات وسجل التدقيق</b><p>المحادثات المرسلة عبر «الدردشة مع الإدارة» خاصة بالجهة التي يختارها الموظف فقط (المدير العام أو الموارد البشرية أو الدعم الفني) ولا يطّلع عليها غيرها. وتُوثّق جميع القرارات الإدارية ونقل الفروع وسجلات الحضور لضمان الشفافية وحفظ حقوق الجميع.</p></div>`;
-function openModal(id){if(id==='privModal')$('#privBody').innerHTML=PRIV_HTML;const m=$('#'+id);if(m)m.hidden=false}
-function closeModal(id){const m=$('#'+id);if(m)m.hidden=true}
-function sysWarn(title,msg){$('#sat').textContent=title;$('#sam').textContent=msg;openModal('sysAlert')}
-function ask(msg,yes){const d=$('#dlg');$('#dlgm').textContent=msg;d.hidden=false;const done=ok=>{d.hidden=true;if(ok)yes()};$('#dlgy').onclick=()=>done(true);$('#dlgn').onclick=()=>done(false);$('#dlgn').focus()}
-
-const DN=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const pad=n=>String(n).padStart(2,'0');
 const localISO=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-const toD=s=>new Date(s+'T00:00:00Z'),iso=d=>d.toISOString().slice(0,10);
-const addDays=(s,n)=>{const d=toD(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)};
-const today=()=>S.simMode&&S.date?S.date:localISO(new Date());
-const LTYPES=['سنوية','مرضية','طارئة','أخرى'];
-const ATTRE=/^data:(application\/pdf|image\/(jpeg|png));base64,[A-Za-z0-9+\/=]+$/;
-
-/* ---------- هوية الشركة (خاصة بمدير النظام) ---------- */
-const BRAND={name:'نظام الحضور الذكي',sub:'إدارة الدوام والانضباط بدقة وأمان',logo:null};
-
-/* ---------- الصلاحيات الموسّعة والمفعّلة فعلياً ---------- */
-const ADMIN_ONLY_PERMS=['perm.manage','sec.manage','data.manage','sim.test','brand.manage'];
-const P={
-  'att.self':'تسجيل حضوري وانصرافي',
-  'leave.self':'طلب إجازاتي وتصحيح الحضور',
-  'team.branch':'عرض حضور فرعه فقط',
-  'team.all':'لوحة الإدارة العامة وحضور كل الفروع',
-  'report.branch':'تقارير الفرع (Excel و PDF)',
-  'report.all':'تقارير كل الفروع كاملة',
-  'report.emp_pdf':'تقرير إحصائي مفصّل وطباعة PDF لكل موظف',
-  'leave.l1':'الموافقة الأولى على إجازات الفرع',
-  'leave.l2':'الموافقة النهائية على الإجازات',
-  'leave.audit':'الاطلاع على سجل موافقات الإجازات ومن وافق عليها',
-  'emp.branch':'عرض بيانات موظفي فرعه الأساسية',
-  'emp.view':'البحث وعرض بيانات كل الموظفين',
-  'emp.manage':'إضافة الموظفين وتعديل بياناتهم',
-  'emp.transfer':'نقل موظف بين الفروع بقرار إداري',
-  'bal.manage':'تعديل أرصدة وسياسة الإجازات',
-  'br.manage':'إدارة الفروع والمواقع',
-  'sch.manage':'تحديد أوقات دوام الفروع والموظفين',
-  'hol.manage':'إدارة العطل الرسمية والأسبوعية (للموارد البشرية)',
-  'ext.grant':'منح المهمة الخارجية',
-  'att.edit':'تصحيح سجلات الحضور يدوياً',
-  'att.fix_past':'السماح بطلب تصحيح حضور لأيام سابقة (تجاوز نفس اليوم)',
-  'notif.send':'إرسال الإشعارات والتنبيهات للموظفين والفروع',
-  'chat.manage':'استقبال والرد على الرسائل الموجهة لصفته فقط',
-  'audit.view':'عرض سجل المحاولات وإجراءات النظام',
-  'brand.manage':'تسجيل اسم الشركة وشعارها (مدير النظام فقط)',
-  'data.manage':'النسخ الاحتياطي والمزامنة السحابية (مدير النظام فقط)',
-  'perm.manage':'إدارة الصلاحيات (مدير النظام فقط)',
-  'sec.manage':'إعدادات الحماية والـ GPS (مدير النظام فقط)',
-  'sim.test':'أدوات محاكاة التجربة (مدير النظام فقط)'
-};
-const ROLES={emp:'موظف',bm:'مدير فرع',hr:'مدير الموارد البشرية',gm:'المدير العام',admin:'مدير النظام'};
-const RP={
-  emp:['att.self','leave.self'],
-  bm:['att.self','leave.self','team.branch','report.branch','leave.l1','emp.branch'],
-  hr:['att.self','leave.self','team.all','report.all','report.emp_pdf','leave.l2','leave.audit','emp.view','emp.manage','emp.transfer','bal.manage','br.manage','sch.manage','hol.manage','ext.grant','att.edit','notif.send','chat.manage','audit.view'],
-  gm:['team.all','report.all','report.emp_pdf','leave.audit','emp.view','notif.send','chat.manage'],
-  admin:Object.keys(P).filter(k=>k!=='hol.manage')
-};
-
-const SEC={minPw:8,maxFails:3,idle:15,bindDev:true,blockMock:true,outCheck:true,requireGpsOn:true,maxGpsAcc:120,geoMode:'gps_only'},W={ot:15};
-const CAL={off:[{from:'2000-01-01',days:[5]}],hol:[]},REC=[],REQ=[],BCAST=[],ATTN=[],MSG=[];
-const POL={ent:{'سنوية':21,'مرضية':10,'طارئة':3},carry:0,permMax:8,sickDocDays:0,renewed:new Date().getFullYear()};
-const BR=[{id:1,name:'الفرع الرئيسي',lat:15.3694,lng:44.1910,r:150,net:'192.168.1.0/24',start:'08:00',end:'16:00',grace:15}];
-const empCode=id=>'E-'+String(id).padStart(4,'0');
-const E=(id,name,user,br,role)=>({
-  id,name,user,pw:'Admin2026',br,role,ext:null,dev:false,devId:'',on:true,locked:false,fails:0,mustChange:false,
-  privacyAccepted:false,photo:null,sch:null,since:localISO(new Date()),transfers:[],
-  bal:{'سنوية':POL.ent['سنوية'],'مرضية':POL.ent['مرضية'],'طارئة':POL.ent['طارئة']},
-  phone:'',email:'',title:ROLES[role],
-  dept:role==='hr'?'الموارد البشرية':role==='admin'?'تقنية المعلومات':role==='gm'?'الإدارة العامة':'العمليات',
-  hired:localISO(new Date()),nid:'',emg:''
-});
-/* قاعدة بيانات نظيفة تماماً: تبدأ بحساب مدير النظام فقط دون أي موظفين وهميين */
-const EM=[E(1,'مدير النظام','admin',1,'admin')];
-const LV=[],AT=[],AUD=[];
-const FIELDS=[['title','المسمى الوظيفي'],['dept','القسم'],['phone','الجوال'],['hired','تاريخ التعيين','date'],['email','البريد الإلكتروني',0,1],['nid','رقم الهوية',0,1],['emg','جهة اتصال الطوارئ',0,1]];
-let U=null,last=Date.now(),saveWarned=false;
-const S={
-  view:'dash',nav:false,det:0,tmp:null,simMode:false,dist:40,net:'branch',gpsOn:true,mock:false,dev:true,time:'',date:'',
-  f:'week',br:0,theme:'',schBr:1,schQ:'',empQ:'',showAud:false,chatEmp:0,chatRole:'hr',bScope:'all',
-  payEmp:0,payEmpQ:'',tabs:{}
-};
-const G={live:false,ok:false,lat:null,lng:null,acc:null,dist:null,err:'',loading:false};
-const CLOUD={url:'',key:'',enabled:false,lastSync:'',lastRemoteTs:'',status:'محلي فقط'};
-const tabOf=(k,def)=>S.tabs[k]||def;
-function setTab(k,v){S.tabs[k]=v;render()}
-const renderTabs=(k,items,cur)=>`<div class="tabs" role="tablist">${items.map(it=>`<button type="button" class="tab" role="tab" aria-selected="${cur===it[0]}" onclick="setTab('${k}','${it[0]}')">${it[1]}${it[2]?` ${bdg(it[2],cur===it[0]?'br':'bad')}`:''}</button>`).join('')}</div>`;
-
-/* ---------- بصمة الجهاز المحلية ---------- */
-function getDeviceId(){
-  try{
-    let id=localStorage.getItem('smartAttendance.deviceId');
-    if(!id){id='DEV-'+Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('smartAttendance.deviceId',id)}
-    return id;
-  }catch(x){return 'DEV-SESSION'}
-}
-const MY_DEV=getDeviceId();
-
-/* ---------- حساب المسافة الجغرافية الحقيقية (Haversine) وتحديث GPS ---------- */
-function haversineM(la1,lo1,la2,lo2){
-  const R=6371000,rad=Math.PI/180,dLa=(la2-la1)*rad,dLo=(lo2-lo1)*rad;
-  const a=Math.sin(dLa/2)**2+Math.cos(la1*rad)*Math.cos(la2*rad)*Math.sin(dLo/2)**2;
-  return Math.round(2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a)));
-}
-function refreshGps(silent){
-  if(!U||S.simMode)return;
-  if(!navigator.geolocation){G.ok=false;G.live=true;G.err='المتصفح لا يدعم خدمة تحديد الموقع (GPS)';if(!silent)render();return}
-  G.loading=true;G.err='';if(!silent)render();
-  try{
-    navigator.geolocation.getCurrentPosition(pos=>{
-      G.loading=false;G.live=true;G.ok=true;
-      G.lat=+pos.coords.latitude.toFixed(6);G.lng=+pos.coords.longitude.toFixed(6);
-      G.acc=Math.round(pos.coords.accuracy||0);
-      const b=brOf(U);G.dist=haversineM(G.lat,G.lng,b.lat,b.lng);G.err='';
-      if(!silent)toast('تم تحديث موقعك (المسافة '+G.dist+' م، الدقة ±'+G.acc+' م)','ok');
-      render();
-    },err=>{
-      G.loading=false;G.live=true;G.ok=false;G.dist=null;
-      G.err=err.code===1?'تم رفض إذن الموقع — فعّل الـ GPS واسمح للمتصفح بالوصول للموقع':'تعذر التقاط إشارة الـ GPS — تأكد من تشغيل خدمة الموقع في الجهاز';
-      if(!silent)toast(G.err,'bad');
-      render();
-    },{enableHighAccuracy:true,timeout:12000,maximumAge:0});
-  }catch(x){G.loading=false;G.ok=false;G.err='تعذر تشغيل خدمة الموقع'}
-}
-
-const I={
-  att:'M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4M14 13.12c0 2.38 0 6.38-1 8.88M17.29 21.02c.12-.6.43-2.3.5-3.02M2 12a10 10 0 0 1 18-6M2 16h.01M21.8 16c.2-2 .131-5.354 0-6M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2M8.65 22c.21-.66.45-1.32.57-2M9 6.8a6 6 0 0 1 9 5.2v2',
-  rep:'M3 3v18h18M7 15l4-4 3 3 5-6',
-  lv:'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',
-  prof:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
-  dash:'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z',
-  appr:'M20 6L9 17l-5-5',
-  emps:'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
-  brs:'M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
-  perm:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
-  aud:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
-  data:'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3',
-  out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
-  sch:'M12 6v6l4 2M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z',
-  menu:'M3 6h18M3 12h18M3 18h18',
-  bell:'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0',
-  refresh:'M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15',
-  wifi:'M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01',
-  wifioff:'M1 1l22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01',
-  chk:'M22 11.08V12a10 10 0 1 1-5.93-9.14M22 4L12 14.01l-3-3',
-  file:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M12 18v-6M9 15h6',
-  chat:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
-  plus:'M12 5v14M5 12h14',
-  moon:'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z',
-  warn:'M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01',
-  bldg:'M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9h.01M9 13h.01M9 17h.01'
-};
-I.gpsoff=I.brs+'M2 2l20 20';
-const ic=(n,s)=>`<svg viewBox="0 0 24 24" width="${s||20}" height="${s||20}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[n]}"/></svg>`;
-const av=e=>e.photo?`<img class="avi" src="${e.photo}" alt="">`:ic('prof',44);
-const avs=e=>`<span class="avs">${e.photo?`<img class="avi" src="${e.photo}" alt="">`:ic('prof',18)}</span>`;
-
-const NAV=[
-  ['att','الحضور','att','att.self'],
-  ['req','التصحيح والاستئذان','file','leave.self'],
-  ['lv','إجازاتي','lv','leave.self'],
-  ['rep','تقاريري','rep','att.self'],
-  ['chat','الدردشة مع الإدارة','chat',0],
-  ['notif','الإشعارات والتنبيهات','bell',0],
-  ['prof','الملف الشخصي','prof',0],
-  ['dash','لوحة الإدارة العامة','dash',['team.branch','team.all']],
-  ['pay','التقارير والإحصائيات','rep',['report.branch','report.all','report.emp_pdf']],
-  ['appr','الموافقات وسجل الإجازات','appr',['leave.l1','leave.l2','leave.audit']],
-  ['emps','الموظفون','emps',['emp.view','emp.manage','emp.branch']],
-  ['pol','سياسة الإجازات','lv','bal.manage'],
-  ['brs','الفروع والنقل الإداري','brs',['br.manage','emp.transfer']],
-  ['sch','أوقات الدوام','sch',['sch.manage','hol.manage']],
-  ['aud','السجل','aud','audit.view'],
-  ['brand','هوية الشركة والشعار','bldg','brand.manage'],
-  ['perm','الصلاحيات','perm','perm.manage'],
-  ['sec','الحماية والـ GPS','perm','sec.manage'],
-  ['data','البيانات والمزامنة السحابية','data','data.manage'],
-  ['sim','محاكاة التجربة','rep','sim.test']
-];
-
-const CHAT_TARGETS={hr:'الموارد البشرية',gm:'المدير العام',admin:'الدعم الفني (مدير النظام)'};
-const LB={present:['حاضر','ok'],late:['متأخر','late'],leave:['إجازة','br'],off:['عطلة','br'],'null':['لم يسجل بعد','bad']};
-const can=p=>!!U&&(RP[U.role]||[]).includes(p);
-const any=a=>[].concat(a).some(can);
-const emp=id=>EM.find(x=>x.id===id);
-const brOf=e=>BR.find(x=>x.id===e.br)||BR[0];
-const schOf=e=>e.sch||brOf(e);
-const brn=id=>{const b=BR.find(x=>x.id===id);return b?esc(b.name):'—'};
-const bdg=(l,c)=>`<span class="b ${c}">${l}</span>`;
-const kp=(n,l,c)=>`<div class="kpi ${c}"><b>${n}</b>${l}</div>`;
-const pg=(t,s,b)=>`<h1 class="pt">${t}</h1><p class="ps">${s}</p>${b}`;
-const aud=(w,a)=>{const n=new Date();AUD.unshift({d:localISO(n),t:pad(n.getHours())+':'+pad(n.getMinutes()),w:w,a:a});if(AUD.length>1000)AUD.length=1000;save(true)};
-const toMin=t=>{const p=t.split(':').map(Number);return p[0]*60+p[1]};
-const hm=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
-const fmtH=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
-function fmtEarlyAr(m){
-  const h=Math.floor(m/60),rm=m%60;
-  if(h>0&&rm>0)return (h===1?'ساعة':h===2?'ساعتين':h+' ساعات')+' و'+rm+' دقيقة';
-  if(h>0)return h===1?'ساعة كاملة':h===2?'ساعتين':h+' ساعات';
-  return rm+' دقيقة';
-}
-const nowT=()=>S.simMode&&S.time?S.time:hm(new Date().getHours()*60+new Date().getMinutes());
-const pwErr=p=>p.length<SEC.minPw?'كلمة المرور يجب ألا تقل عن '+SEC.minPw+' أحرف':(!/[A-Za-z]/.test(p)||!/\d/.test(p))?'كلمة المرور يجب أن تحتوي حروفاً إنجليزية وأرقاماً':'';
-const badge=e=>{
-  const st=dayState(e),r=recOf(e.id,today()),x=LB[st];
-  let out=bdg(x[0]+(st==='late'&&r.late?' '+r.late+' د':''),x[1]);
-  if(r&&r.out&&r.early>0)out+=' '+bdg('فترة عمل غير مكتملة','bad');
-  if(extOn(e))out+=' '+bdg('مهمة خارجية','br');
-  return out;
-};
-const brSel=()=>`<select style="max-width:220px" onchange="S.br=+this.value;render()"><option value="0">كل الفروع</option>${BR.map(b=>`<option value="${b.id}" ${S.br===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}</select>`;
+const nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const toMin=t=>{const p=(t||'00:00').split(':').map(Number);return p[0]*60+p[1]};
+const fmtH=m=>Math.floor(m/60)+':'+pad(m%60);
+function fmtEarlyAr(m){const h=Math.floor(m/60),r=m%60;if(h>0&&r>0)return(h===1?'ساعة':h===2?'ساعتين':h+' ساعات')+' و'+r+' دقيقة';if(h>0)return h===1?'ساعة كاملة':h===2?'ساعتين':h+' ساعات';return r+' دقيقة'}
 function toast(m,k){const t=$('#toast');t.textContent=m;t.className='on '+(k||'');clearTimeout(toast.i);toast.i=setTimeout(()=>{t.className=''},3600)}
-const offDays=d=>CAL.off.filter(x=>x.from<=d).pop().days;
-const holOf=d=>CAL.hol.find(h=>d>=h.from&&d<=h.to);
-const isOff=d=>offDays(d).includes(toD(d).getUTCDay())||!!holOf(d);
-const recOf=(id,d)=>REC.find(r=>r.emp===id&&r.date===d);
-const leaveOn=(id,d)=>LV.find(l=>l.emp===id&&l.st==='approved'&&d>=l.from&&d<=l.to);
-const extOn=e=>!!e.ext&&today()>=e.ext.from&&today()<=e.ext.to;
-const dayState=e=>{const r=recOf(e.id,today());return r?r.st:leaveOn(e.id,today())?'leave':isOff(today())?'off':null};
-function days(f,t){let n=0;for(let d=f;d<=t&&n<=366;d=addDays(d,1))if(!isOff(d))n++;return n}
-const permsOn=(id,d)=>REQ.filter(q=>q.kind==='perm'&&q.st==='approved'&&q.emp===id&&q.date===d);
-function calc(r){
-  const s=r.sch,a=toMin(r.in);let from=toMin(s.start),end=toMin(s.end);
-  permsOn(r.emp,r.date).forEach(q=>{const x=toMin(q.from),y=toMin(q.to);if(x<=toMin(s.start))from=Math.max(from,y);if(y>=toMin(s.end))end=Math.min(end,x)});
-  r.late=!r.off&&a>from+s.grace?a-from:0;r.st=r.late?'late':'present';r.ot=0;r.early=0;
-  if(r.out){const z=toMin(r.out),x=r.off?z-a:z-toMin(s.end);r.ot=x>=W.ot?x:0;if(!r.off&&z<end)r.early=end-z}
-  return r;
-}
-const mkRec=(e,date,i,o,gpsInfo)=>{const s=schOf(e);return calc({emp:e.id,date:date,in:i,out:o||null,off:isOff(date),gps:gpsInfo||null,sch:{start:s.start,end:s.end,grace:s.grace}})};
-function histRange(e,from,to){
-  const o=[],t=today(),lo=from>e.since?from:e.since;
-  for(let d=to<t?to:t;d>=lo;d=addDays(d,-1)){
-    const r=recOf(e.id,d);
-    if(r){o.push({d:toD(d),st:r.st,m:r.late,i:r.in,o:r.out||'—',ot:r.ot,early:r.early,earlyN:r.early,man:!!r.manual,miss:!r.out&&d<t,gps:r.gps});continue}
-    if(isOff(d))continue;
-    const l=leaveOn(e.id,d);if(!l&&d===t)continue;
-    o.push({d:toD(d),st:l?'leave':'absent',type:l?l.type:'',m:0,i:'—',o:'—',ot:0,early:0});
-  }
-  return o;
-}
-const hist=(e,n)=>histRange(e,addDays(today(),-n),today());
-function sumUp(h){
-  const c=k=>h.filter(x=>x.st===k).length,l=h.filter(x=>x.st==='late'),pres=c('present')+l.length;
-  return{h:h,abs:c('absent'),lv:c('leave'),pres:pres,late:l.length,min:l.reduce((s,x)=>s+x.m,0),ot:h.reduce((s,x)=>s+x.ot,0),early:h.filter(x=>x.early>0).length,earlyMin:h.reduce((s,x)=>s+x.early,0),miss:h.filter(x=>x.miss).length,n:pres+c('absent')};
-}
-const stats=(e,n)=>sumUp(hist(e,n));
-function matchEmp(e,q){
-  q=(q||'').trim().toLowerCase();
-  if(!q)return false;
-  return e.name.toLowerCase().includes(q)||(e.phone||'').toLowerCase().includes(q)||empCode(e.id).toLowerCase().includes(q)||String(e.id)===q||e.user.toLowerCase().includes(q);
-}
+function openModal(id){const m=$('#'+id);if(m)m.hidden=false}
+function closeModal(id){const m=$('#'+id);if(m)m.hidden=true}
+function toggleTheme(){const r=document.documentElement;r.setAttribute('data-theme',r.getAttribute('data-theme')==='dark'?'light':'dark')}
+function haversineM(a1,o1,a2,o2){const R=6371000,rad=Math.PI/180,dA=(a2-a1)*rad,dO=(o2-o1)*rad,a=Math.sin(dA/2)**2+Math.cos(a1*rad)*Math.cos(a2*rad)*Math.sin(dO/2)**2;return Math.round(2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a)))}
 
-/* ---------- الحفظ المحلي + المزامنة السحابية اللحظية (Supabase مجاناً) ---------- */
-const KEY='smartAttendance.prod.v5',CKEY='smartAttendance.cloud.v5';
-const snapshot=()=>({v:5,BRAND,BR,EM,LV,AT,AUD,SEC,W,RP,CAL,REC,REQ,POL,BCAST,ATTN,MSG});
-let pushTimer=null;
-function save(shouldPush){
-  try{localStorage.setItem(KEY,JSON.stringify(snapshot()))}catch(x){if(!saveWarned){saveWarned=true;toast('تعذر الحفظ المحلي على هذا المتصفح','bad')}}
-  if(shouldPush&&CLOUD.enabled){clearTimeout(pushTimer);pushTimer=setTimeout(cloudPush,350)}
-}
-function saveCloudCfg(){try{localStorage.setItem(CKEY,JSON.stringify({url:CLOUD.url,key:CLOUD.key,enabled:CLOUD.enabled}))}catch(x){}}
-function loadCloudCfg(){
-  try{const raw=localStorage.getItem(CKEY);if(raw){const c=JSON.parse(raw);if(c&&c.url&&c.key){CLOUD.url=c.url;CLOUD.key=c.key;CLOUD.enabled=!!c.enabled;CLOUD.status=CLOUD.enabled?'متصل':'متوقف'}}}catch(x){}
-}
-async function cloudPush(){
-  if(!CLOUD.enabled||!CLOUD.url||!CLOUD.key)return;
+const ROLES={emp:'موظف',bm:'مدير فرع',hr:'مدير الموارد البشرية',gm:'المدير العام',admin:'مدير النظام'};
+const CHAT_TARGETS={hr:'الموارد البشرية',gm:'المدير العام',admin:'الدعم الفني (مدير النظام)'};
+const PRIV_HTML=`<div class="priv-sec"><b>1. الغرض من جمع بيانات الموقع (GPS)</b><p>يُستخدم الموقع لحظة تسجيل الحضور والانصراف فقط لتحسين وتنظيم العمل داخل الفروع وخارج الشركة، دون أي تتبع في الخلفية.</p></div>
+<div class="priv-sec"><b>2. شرط تشغيل الـ GPS الإلزامي</b><p>لا يمكن تسجيل الحضور أو الانصراف نهائياً في حال كان الموقع مغلقاً أو غير مرتبط بالجهاز.</p></div>
+<div class="priv-sec"><b>3. أمان وسرية بيانات الموظف</b><p>تلتزم الشركة بحماية بيانات الموظفين بقاعدة بيانات معزولة بسياسات RLS ومصادقة خادمية، ولا تُشارك مع أي جهة خارجية.</p></div>
+<div class="priv-sec"><b>4. الانضباط والإجازات والخصوصية</b><p>الانصراف قبل انتهاء الدوام يُسجَّل «فترة عمل غير مكتملة»، والتصحيح متاح في نفس اليوم فقط، والدردشات سرية وحصرية للجهة المختارة فقط.</p></div>`;
+
+let sb=null,rtChan=null;
+const ST={
+  cfgUrl:SUPABASE_URL,cfgKey:SUPABASE_ANON_KEY,
+  user:null,profile:null,tenant:{name:'نظام الحضور الذكي',subtitle:'النسخة الإنتاجية الآمنة — Supabase Auth + RLS',logo_url:'',max_gps_acc:120,require_gps_on:true},
+  branches:[],profiles:[],att:[],leaves:[],reqs:[],notifs:[],chats:[],
+  view:'att',nav:false,tabs:{},chatRole:'hr',chatEmp:'',empQ:'',schBr:'',payEmp:'',
+  gps:{ok:false,loading:false,lat:null,lng:null,acc:null,dist:null,err:''}
+};
+const tabOf=(k,d)=>ST.tabs[k]||d;
+function setTab(k,v){ST.tabs[k]=v;render()}
+
+function loadCfg(){
   try{
-    const ts=new Date().toISOString();
-    const ep=CLOUD.url.replace(/\/+$/,'')+'/rest/v1/app_state';
-    const res=await fetch(ep,{
-      method:'POST',
-      headers:{'apikey':CLOUD.key,'Authorization':'Bearer '+CLOUD.key,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},
-      body:JSON.stringify({id:'main',data:snapshot(),updated_at:ts})
-    });
-    if(res.ok){CLOUD.lastRemoteTs=ts;CLOUD.lastSync=nowT();CLOUD.status='متزامن لحظياً'}
-    else CLOUD.status='خطأ مزامنة ('+res.status+')';
-  }catch(x){CLOUD.status='غير متصل بالإنترنت'}
-}
-async function cloudPull(silent){
-  if(!CLOUD.enabled||!CLOUD.url||!CLOUD.key)return false;
-  try{
-    const ep=CLOUD.url.replace(/\/+$/,'')+'/rest/v1/app_state?id=eq.main&select=data,updated_at';
-    const res=await fetch(ep,{headers:{'apikey':CLOUD.key,'Authorization':'Bearer '+CLOUD.key}});
-    if(!res.ok){CLOUD.status='تعذر الجلب ('+res.status+')';return false}
-    const rows=await res.json();
-    if(Array.isArray(rows)&&rows[0]&&rows[0].data&&validate(rows[0].data)){
-      if(rows[0].updated_at!==CLOUD.lastRemoteTs){
-        CLOUD.lastRemoteTs=rows[0].updated_at;
-        apply(rows[0].data);
-        try{localStorage.setItem(KEY,JSON.stringify(snapshot()))}catch(x){}
-        if(U){const e=emp(U.id);U=e&&e.on?e:null}
-        CLOUD.lastSync=nowT();CLOUD.status='متزامن لحظياً';
-        if(!silent)render();else $('#root').innerHTML=U?shell():loginV();
-      }else{CLOUD.lastSync=nowT();CLOUD.status='متزامن لحظياً'}
-      return true;
-    }else if(Array.isArray(rows)&&!rows.length){
-      await cloudPush();return true;
+    if(!ST.cfgKey){
+      const raw=localStorage.getItem('ultrasoft.sb.cfg');
+      if(raw){const c=JSON.parse(raw);if(c.url)ST.cfgUrl=c.url;if(c.key)ST.cfgKey=c.key}
     }
-  }catch(x){CLOUD.status='تعذر الاتصال بالسحابة'}
-  return false;
+  }catch(x){}
 }
-async function connectCloud(){
-  if(!can('data.manage'))return;
-  const u=($('#cUrl').value||'').trim().replace(/\/+$/,''),k=($('#cKey').value||'').trim();
-  if(!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}/i.test(u))return toast('أدخل رابط مشروع Supabase بصيغة https://...','bad');
-  if(k.length<20)return toast('أدخل مفتاح Anon Public Key الصحيح من Supabase','bad');
-  CLOUD.url=u;CLOUD.key=k;CLOUD.enabled=true;CLOUD.status='جارٍ الاختبار...';render();
-  const ok=await cloudPull(false);
-  if(ok){saveCloudCfg();aud(U.name,'تفعيل المزامنة السحابية اللحظية عبر Supabase');toast('تم الربط وتفعيل المزامنة اللحظية بنجاح','ok')}
-  else{CLOUD.enabled=false;saveCloudCfg();toast('تعذر الاتصال: تأكد من الرابط والمفتاح وتشغيل كود SQL في Supabase','bad')}
-  render();
+function saveCfg(){
+  const u=($('#cfgUrl').value||'').trim().replace(/\/+$/,''),k=($('#cfgKey').value||'').trim();
+  if(!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}/i.test(u)||k.length<20)return toast('أدخل رابط Supabase والمفتاح العام الصحيح','bad');
+  ST.cfgUrl=u;ST.cfgKey=k;
+  try{localStorage.setItem('ultrasoft.sb.cfg',JSON.stringify({url:u,key:k}))}catch(x){}
+  initClient();toast('تم حفظ إعدادات الاتصال الآمن','ok');render();
 }
-function disconnectCloud(){if(!can('data.manage'))return;CLOUD.enabled=false;CLOUD.status='محلي فقط';saveCloudCfg();toast('تم إيقاف المزامنة السحابية','ok');render()}
+function initClient(){
+  if(!ST.cfgUrl||!ST.cfgKey||!window.supabase){sb=null;return false}
+  try{sb=window.supabase.createClient(ST.cfgUrl,ST.cfgKey);return true}catch(x){sb=null;return false}
+}
+function myBranch(){return ST.branches.find(b=>b.id===ST.profile?.branch_id)||ST.branches[0]||null}
+function refreshGps(silent){
+  if(!ST.profile)return;
+  if(!navigator.geolocation){ST.gps.ok=false;ST.gps.err='المتصفح لا يدعم الـ GPS';if(!silent)render();return}
+  ST.gps.loading=true;ST.gps.err='';if(!silent)render();
+  navigator.geolocation.getCurrentPosition(pos=>{
+    ST.gps.loading=false;ST.gps.ok=true;
+    ST.gps.lat=+pos.coords.latitude.toFixed(6);ST.gps.lng=+pos.coords.longitude.toFixed(6);
+    ST.gps.acc=Math.round(pos.coords.accuracy||0);
+    const b=myBranch();ST.gps.dist=b?haversineM(ST.gps.lat,ST.gps.lng,b.lat,b.lng):0;
+    if(!silent)toast('تم تحديث موقعك (المسافة '+ST.gps.dist+' م، الدقة ±'+ST.gps.acc+' م)','ok');
+    render();
+  },err=>{
+    ST.gps.loading=false;ST.gps.ok=false;ST.gps.dist=null;
+    ST.gps.err=err.code===1?'تم رفض إذن الموقع — فعّل الـ GPS للسماح بالتحضير':'تعذر التقاط إشارة الـ GPS — تأكد من تشغيل خدمة الموقع';
+    if(!silent)toast(ST.gps.err,'bad');render();
+  },{enableHighAccuracy:true,timeout:12000,maximumAge:0});
+}
 
-function validate(d){
+async function loadData(){
+  if(!sb||!ST.user)return;
   try{
-    if(!d||d.v!==5)return false;
-    if(!Array.isArray(d.BR)||!d.BR.length||!Array.isArray(d.EM)||!d.EM.some(e=>e.role==='admin'&&e.on))return false;
-    if(!Array.isArray(d.LV)||!Array.isArray(d.REC)||!Array.isArray(d.REQ)||!d.RP||!d.SEC||!d.CAL)return false;
-    return true;
-  }catch(x){return false}
-}
-function apply(d){
-  const fill=(a,s)=>{a.length=0;(s||[]).forEach(x=>a.push(x))};
-  if(d.BRAND)Object.assign(BRAND,d.BRAND);
-  fill(BR,d.BR);fill(EM,d.EM);fill(LV,d.LV);fill(AT,d.AT);fill(AUD,d.AUD);fill(REC,d.REC);fill(REQ,d.REQ);
-  fill(BCAST,d.BCAST);fill(ATTN,d.ATTN);fill(MSG,d.MSG);
-  Object.assign(POL,d.POL);Object.assign(SEC,d.SEC);Object.assign(W,d.W);Object.assign(RP,d.RP);Object.assign(CAL,d.CAL);
-}
-const DEFAULTS=JSON.stringify(snapshot());
-function load(){
-  loadCloudCfg();
-  let raw=null;try{raw=localStorage.getItem(KEY)}catch(x){}
-  if(raw){try{const d=JSON.parse(raw);if(validate(d)){apply(d);if(CLOUD.enabled)cloudPull(true);return}}catch(x){}}
-  save(false);if(CLOUD.enabled)cloudPull(true);
-}
-function resetData(){
-  if(!can('data.manage'))return;
-  ask('سيُمسح كل ما في قاعدة البيانات وتعود لحساب مدير النظام فقط. هل أنت متأكد؟',()=>{
-    apply(JSON.parse(DEFAULTS));save(true);U=null;S.nav=false;S.det=0;S.tmp=null;S.date='';S.time='';S.showAud=false;S.tabs={};render();toast('تمت تهيئة النظام من جديد','ok');
-  });
-}
-function toggleTheme(){const root=document.documentElement;const next=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',next);S.theme=next}
-
-/* ---------- هوية الشركة والشعار (مدير النظام فقط) ---------- */
-function saveBrand(){
-  if(!can('brand.manage'))return;
-  const nm=$('#brName').value.trim(),sb=$('#brSub').value.trim();
-  if(!nm)return toast('اسم الشركة أو النظام مطلوب','bad');
-  BRAND.name=nm;BRAND.sub=sb||'إدارة الدوام والانضباط بدقة وأمان';
-  document.title=BRAND.name;
-  aud(U.name,'تحديث اسم الشركة إلى: '+BRAND.name);
-  toast('تم حفظ اسم الشركة ويظهر الآن في نافذة الدخول','ok');render();
-}
-function pickBrandLogo(){
-  if(!can('brand.manage'))return;
-  const f=$('#brLogoFile').files[0];if(!f)return;
-  if(!f.type||f.type.indexOf('image/')!==0)return toast('يرجى اختيار ملف صورة صالح للشعار','bad');
-  const r=new FileReader();
-  r.onload=()=>{
-    const im=new Image();
-    im.onload=()=>{
-      const c=document.createElement('canvas');c.width=240;c.height=240;
-      const ctx=c.getContext('2d');ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,240,240);
-      const s=Math.min(220/im.width,220/im.height);
-      ctx.drawImage(im,(240-im.width*s)/2,(240-im.height*s)/2,im.width*s,im.height*s);
-      BRAND.logo=c.toDataURL('image/png');
-      aud(U.name,'تحديث شعار الشركة');toast('تم حفظ شعار الشركة','ok');render();
-    };
-    im.onerror=()=>toast('تعذرت قراءة صورة الشعار','bad');
-    im.src=r.result;
-  };
-  r.readAsDataURL(f);
-}
-function clearBrandLogo(){if(!can('brand.manage'))return;BRAND.logo=null;aud(U.name,'استعادة شعار البصمة الافتراضي');toast('تمت استعادة شعار البصمة الافتراضي','ok');render()}
-
-async function download(name,text,type){
-  if(FRAMED){const d=await window.claude.use('downloads');if(!d)return toast('التنزيل غير متاح في هذا العرض','bad');try{await d.save({filename:name,data:text})}catch(x){toast(x&&x.code==='declined'?'أُلغي التنزيل':'تعذر تنزيل الملف','bad')}return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(text instanceof Blob?text:new Blob([text],{type:type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-}
-function exportData(){if(!can('data.manage'))return;ask('الملف يحتوي بيانات النظام. احفظه في مكان آمن. هل تريد المتابعة؟',()=>{aud(U.name,'تصدير نسخة احتياطية');download('attendance-backup-'+localISO(new Date())+'.json',JSON.stringify(snapshot()),'application/json')})}
-function importData(){
-  if(!can('data.manage'))return;const f=$('#imp').files[0];if(!f)return;
-  const r=new FileReader();r.onload=()=>{
-    let d=null;try{d=JSON.parse(r.result)}catch(x){}
-    if(!validate(d))return toast('الملف ليس نسخة احتياطية صالحة لهذا الإصدار','bad');
-    ask('ستُستبدل البيانات الحالية كلها ببيانات الملف. هل تريد المتابعة؟',()=>{const w=U.name;apply(d);U=null;aud(w,'استيراد نسخة احتياطية');render();toast('تم الاستيراد. سجّل دخولك من جديد','ok')});
-  };r.readAsText(f);
-}
-const csvCell=v=>{let s=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
-const toCSV=rows=>'\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
-const STL={present:'حضور',late:'تأخير',absent:'غياب',leave:'إجازة'};
-
-function empPDFReport(e,fromD,toDStr){
-  const f=fromD||addDays(today(),-30),t=toDStr||today();
-  const s=sumUp(histRange(e,f,t)),rate=s.n?Math.round((s.pres-s.late)/s.n*100)+'%':'—';
-  const pm=REQ.filter(q=>q.kind==='perm'&&q.st==='approved'&&q.emp===e.id&&q.date>=f&&q.date<=t).reduce((a,q)=>a+toMin(q.to)-toMin(q.from),0);
-  const rows=s.h.map(x=>`<tr><td>${iso(x.d)}</td><td>${x.i}</td><td>${x.o}</td><td>${STL[x.st]}${x.st==='late'?' ('+x.m+' د)':''}${x.early?' — فترة غير مكتملة (انصراف قبل الدوام بـ '+fmtEarlyAr(x.early)+')':''}${x.gps?' [GPS: '+x.gps.dist+' م]':''}${x.man?' [مصحح يدوياً]':''}</td><td>${x.ot?fmtH(x.ot):'—'}</td></tr>`).join('');
-  const html=`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>تقرير مفصّل — ${esc(e.name)}</title><style>@page{size:A4 portrait;margin:12mm}body{font-family:Tahoma,Arial,sans-serif;font-size:12px;color:#0F172A}h1{font-size:18px;margin:0 0 4px}p.meta{color:#475569;margin:0 0 12px}.k{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.k div{border:1px solid #CBD5E1;border-radius:8px;padding:6px 10px;background:#F8FAFC}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #CBD5E1;padding:5px;text-align:center}th{background:#F1F5F9}@media print{button{display:none}}</style><button onclick="print()" style="padding:8px 16px;background:#1D4ED8;color:#fff;border:0;border-radius:8px;cursor:pointer;margin-bottom:10px">طباعة / حفظ بصيغة PDF</button><h1>${esc(BRAND.name)} — التقرير المفصّل للموظف: ${esc(e.name)} (${empCode(e.id)})</h1><p class="meta">الفرع: ${brn(e.br)} | المسمى: ${esc(e.title)} | القسم: ${esc(e.dept)} | الفترة: من ${f} إلى ${t}</p><div class="k"><div>حضور: <b>${s.pres}</b></div><div>غياب: <b>${s.abs}</b></div><div>إجازات: <b>${s.lv}</b></div><div>تأخير: <b>${s.late}</b> (${s.min} د)</div><div>فترات غير مكتملة: <b>${s.early}</b> (${s.earlyMin} د)</div><div>استئذان: <b>${pm} د</b></div><div>إضافي: <b>${fmtH(s.ot)}</b></div><div>الالتزام: <b>${rate}</b></div><div>رصيد السنوية: <b>${e.bal['سنوية']}</b></div></div><table><tr><th>التاريخ</th><th>الحضور</th><th>الانصراف</th><th>الحالة والملاحظات</th><th>الإضافي</th></tr>${rows}</table><p style="margin-top:14px;color:#64748B">طُبع بواسطة: ${esc(U.name)} (${ROLES[U.role]}) — ${today()}</p></html>`;
-  aud(U.name,'طباعة تقرير مفصّل PDF للموظف '+e.name);
-  download('employee-report-'+empCode(e.id)+'-'+today()+'.html',html,'text/html;charset=utf-8');
-  toast('تم تجهيز التقرير بصيغة قابلة للطباعة والحفظ كـ PDF','ok');
-}
-function myPDF(){empPDFReport(U,addDays(today(),S.f==='week'?-7:-30),today())}
-function printEmpPDF(id){if(!can('report.emp_pdf'))return toast('لا تملك صلاحية طباعة تقرير الموظف','bad');const e=emp(id);if(e)empPDFReport(e,payFrom(),payTo())}
-function openEmpDetailReport(id){if(!can('report.emp_pdf'))return;S.payEmp=id;S.tabs.pay='emp';navTo('pay')}
-
-const scope=()=>EM.filter(e=>e.on&&(can('team.all')?(!S.br||e.br===S.br):e.br===U.br));
-function teamCSV(){if(!any(['report.branch','report.all']))return;const n=S.f==='week'?7:30;aud(U.name,'تصدير تقرير الفريق');download('team-report-'+today()+'.csv',toCSV([['الرقم الوظيفي','الموظف','الفرع','أيام الحضور','أيام الغياب','أيام الإجازة','مرات التأخير','دقائق التأخير','دقائق الإضافي','مرات الانصراف المبكر']].concat(scope().map(e=>{const s=stats(e,n),b=brOf(e);return[empCode(e.id),e.name,b.name,s.pres,s.abs,s.lv,s.late,s.min,s.ot,s.early]}))),'text/csv;charset=utf-8')}
-const dl=d=>DN[d.getUTCDay()]+' '+d.getUTCDate()+'/'+(d.getUTCMonth()+1);
-function lst(l){
-  if(l.st==='revoked')return['أُلغيت بعد الاعتماد من '+esc(l.cut.by),'bad'];
-  if(l.st==='cancelled')return['ألغاه صاحب الطلب','br'];
-  if(l.st==='pending_bm')return['بانتظار مدير الفرع','late'];
-  if(l.st==='pending_hr')return[(l.by1?'وافق '+esc(l.by1)+'، ':'')+'بانتظار الموارد البشرية','late'];
-  if(l.st==='approved')return['معتمدة نهائياً من '+esc(l.by2)+(l.by1?' (بعد موافقة '+esc(l.by1)+')':'')+(l.cut?'، وقُطعت لاحقاً':''),'ok'];
-  return['رُفضت من '+esc(l.rej.by)+' ('+esc(l.rej.role)+')','bad'];
-}
-const chips=()=>`<div class="chips">${[['week','آخر 7 أيام'],['month','آخر 30 يوماً']].map(x=>`<button class="chip" aria-pressed="${S.f===x[0]}" onclick="S.f='${x[0]}';render()">${x[1]}</button>`).join('')}</div>`;
-
-/* ---------- التشديد على الـ GPS والموقع والشبكة والجهاز ---------- */
-const activeGpsOn=()=>S.simMode?S.gpsOn:G.ok;
-const activeDist=()=>S.simMode?S.dist:(G.dist==null?999999:G.dist);
-function allowed(){
-  const b=brOf(U);
-  if(extOn(U))return'';
-  const gpsOn=activeGpsOn(),dist=activeDist();
-  if(SEC.requireGpsOn&&!gpsOn)return G.err||'خدمة الموقع (GPS) غير مفعّلة على جهازك. لا يمكن التحضير نهائياً إلا بعد تشغيل الـ GPS وتحديث الموقع';
-  if(!S.simMode&&SEC.requireGpsOn&&SEC.maxGpsAcc>0&&G.acc>SEC.maxGpsAcc)return'دقة إشارة الـ GPS ضعيفة (±'+G.acc+' م، الحد المسموح ±'+SEC.maxGpsAcc+' م). انتقل لمكان مفتوح وحدّث الموقع';
-  const g=gpsOn&&dist<=b.r,n=S.simMode?S.net==='branch':true;
-  if(SEC.geoMode==='gps_only')return g?'':'خارج النطاق الجغرافي للفرع ('+dist+' م، المسموح '+b.r+' م)';
-  if(SEC.geoMode==='net_only')return n?'':'يجب الاتصال بشبكة الفرع المعتمدة فقط';
-  if(SEC.geoMode==='any')return(g||n)?'':'خارج النطاق الجغرافي ('+dist+' م) وغير متصل بشبكة الفرع';
-  if(g&&n)return'';
-  const gm='خارج النطاق الجغرافي ('+dist+' م، المسموح '+b.r+' م)',nm='شبكة غير معتمدة لهذا الفرع';
-  return [g?'':gm,n?'':nm].filter(Boolean).join('، و');
-}
-function guard(){
-  let why=allowed();
-  const wrongDev=S.simMode?(U.dev&&!S.dev):(U.dev&&U.devId&&U.devId!==MY_DEV);
-  if(!why&&SEC.bindDev&&wrongDev)why='جهاز غير مسجل: حسابك مربوط بجهاز واحد معتمد فقط. يرجى التواصل مع الموارد البشرية أو مدير النظام لإعادة ربط الجهاز';
-  if(!why&&SEC.blockMock&&S.simMode&&S.mock)why='اكتُشف تزييف للموقع الجغرافي (Mock Location)';
-  return why;
-}
-function deny(kind,why){
-  AT.unshift({d:today(),t:nowT(),emp:U.name,why:kind+': '+why});if(AT.length>1000)AT.length=1000;
-  save(true);
-  if(why.includes('جهاز غير مسجل')||why.includes('خدمة الموقع')||why.includes('دقة إشارة')){sysWarn('تعذر '+kind,why)}
-  else toast('رُفض '+kind+': '+why,'bad');
-  render();
+    const {data:prof,error:pe}=await sb.from('profiles').select('*').eq('id',ST.user.id).single();
+    if(pe||!prof){toast('لم يُعثر على ملفك الوظيفي في جدول profiles','bad');return}
+    ST.profile=prof;
+    const [tR,bR,pR,aR,lR,rR,nR,cR]=await Promise.all([
+      sb.from('tenants').select('*').eq('id',prof.tenant_id).single(),
+      sb.from('branches').select('*').order('name'),
+      sb.from('profiles').select('*').order('full_name'),
+      sb.from('attendance_records').select('*').order('work_date',{ascending:false}).limit(200),
+      sb.from('leave_requests').select('*').order('created_at',{ascending:false}).limit(100),
+      sb.from('correction_requests').select('*').order('created_at',{ascending:false}).limit(100),
+      sb.from('notifications').select('*').order('created_at',{ascending:false}).limit(50),
+      sb.from('chat_messages').select('*').order('created_at',{ascending:true}).limit(200)
+    ]);
+    if(tR.data)ST.tenant=tR.data;
+    ST.branches=bR.data||[];ST.profiles=pR.data||[];ST.att=aR.data||[];
+    ST.leaves=lR.data||[];ST.reqs=rR.data||[];ST.notifs=nR.data||[];ST.chats=cR.data||[];
+    if(!ST.schBr&&ST.branches[0])ST.schBr=ST.branches[0].id;
+    subscribeRealtime();
+    render();
+  }catch(x){toast('تعذر تحميل البيانات من Supabase','bad')}
 }
 
-function lerr(m){const el=$('#le');if(el)el.textContent=m}
-async function login(){
-  if(CLOUD.enabled)await cloudPull(true);
-  const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value,e=EM.find(x=>x.user===u),bad='اسم المستخدم أو كلمة المرور غير صحيحة';
-  if(!e||!e.on)return lerr(bad);
-  if(e.locked)return lerr('الحساب مقفل بعد محاولات فاشلة. اطلب فك القفل من مدير النظام');
-  if(e.pw!==p){
-    e.fails++;aud(u,'محاولة دخول فاشلة رقم '+e.fails);
-    if(e.fails>=SEC.maxFails){e.locked=true;aud(u,'قُفل الحساب');return lerr('قُفل الحساب بعد '+SEC.maxFails+' محاولات فاشلة')}
-    return lerr(bad+'. المحاولات المتبقية: '+(SEC.maxFails-e.fails));
-  }
-  e.fails=0;U=e;S.br=0;S.f='week';S.imp=S.creds=null;S.pf=S.pt='';S.dbr=0;S.showAud=false;S.empQ='';S.schQ='';S.tabs={};last=Date.now();
-  S.view=can('att.self')?'att':'dash';S.nav=false;S.det=0;aud(e.name,'تسجيل دخول ('+ROLES[e.role]+')');
-  if(can('att.self')&&!S.simMode)refreshGps(true);
-  render();
-}
-function confirmFirstPrivacy(){
-  const cb=$('#fpCheck');
-  if(!cb||!cb.checked)return toast('يرجى وضع علامة الصح على مربع الموافقة أولاً للمتابعة','bad');
-  U.privacyAccepted=true;
-  aud(U.name,'الموافقة على سياسة الخصوصية ولوائح العمل في أول تسجيل دخول');
-  toast('تم توثيق موافقتك بنجاح، ولن يُطلب منك ذلك مرة أخرى','ok');
-  render();
-}
-function logout(){S.imp=S.creds=null;U=null;S.nav=false;S.det=0;S.tmp=null;render()}
-function navTo(v){S.view=v;S.nav=false;S.det=0;S.tmp=null;if(v==='att'&&!S.simMode&&!G.ok)refreshGps(true);render();try{scrollTo(0,0)}catch(x){}}
-
-function chPw(forced){
-  if(!forced){const p0=$('#pw0').value;if(p0!==U.pw)return toast('كلمة المرور الحالية غير صحيحة','bad')}
-  const p1=$('#pw1').value,p2=$('#pw2').value,er=pwErr(p1);
-  if(er)return toast(er,'bad');
-  if(p1!==p2)return toast('كلمتا المرور غير متطابقتين','bad');
-  U.pw=p1;U.mustChange=false;aud(U.name,'تغيير كلمة المرور');toast('تم تحديث كلمة المرور بنجاح','ok');render();
+function subscribeRealtime(){
+  if(!sb||!ST.profile)return;
+  if(rtChan){try{sb.removeChannel(rtChan)}catch(x){}}
+  try{
+    rtChan=sb.channel('live-sync')
+      .on('postgres_changes',{event:'*',schema:'public',table:'attendance_records'},()=>loadData())
+      .on('postgres_changes',{event:'*',schema:'public',table:'notifications'},()=>loadData())
+      .on('postgres_changes',{event:'*',schema:'public',table:'chat_messages'},()=>loadData())
+      .on('postgres_changes',{event:'*',schema:'public',table:'leave_requests'},()=>loadData())
+      .subscribe();
+  }catch(x){}
 }
 
-function checkIn(){
-  if(!can('att.self'))return;
-  if(recOf(U.id,today()))return toast('سبق تسجيل حضورك لهذا اليوم','bad');
-  if(leaveOn(U.id,today()))return toast('أنت في إجازة معتمدة اليوم','bad');
-  const why=guard();if(why)return deny('تسجيل الحضور',why);
-  const gpsInfo=S.simMode?{dist:S.dist,acc:10,sim:true}:{lat:G.lat,lng:G.lng,dist:G.dist,acc:G.acc};
-  const r=mkRec(U,today(),nowT(),null,gpsInfo);REC.push(r);
-  U.dev=true;if(!U.devId)U.devId=MY_DEV;
-  ATTN.unshift({id:Date.now(),emp:U.id,br:U.br,date:today(),time:r.in,kind:'in',msg:'سجّل الموظف '+U.name+' حضوره الساعة '+r.in+(r.late?' (تأخير '+r.late+' دقيقة)':'')+' — مسافة GPS: '+gpsInfo.dist+' م',readBy:[]});
-  if(ATTN.length>300)ATTN.length=300;
-  save(true);toast('سُجّل حضورك الساعة '+r.in+(r.off?' (عمل في يوم عطلة)':''),'ok');render();
+async function doLogin(){
+  if(!sb)return toast('أدخل إعدادات اتصال Supabase أولاً','bad');
+  const email=($('#lu').value||'').trim(),password=$('#lp').value;
+  if(!email||!password)return($('#le').textContent='أدخل البريد الإلكتروني وكلمة المرور');
+  $('#le').textContent='جارٍ التحقق الآمن...';
+  try{
+    const {data,error}=await sb.auth.signInWithPassword({email,password});
+    if(error){$('#le').textContent='بيانات الدخول غير صحيحة أو الحساب غير مفعّل';return}
+    ST.user=data.user;ST.view='att';await loadData();
+    if(ST.profile&&ST.profile.role==='gm')ST.view='dash';
+    refreshGps(true);render();
+  }catch(x){$('#le').textContent='تعذر الاتصال بخادم المصادقة'}
 }
-function checkOut(){
-  const r=recOf(U.id,today());if(!r||r.out)return;
-  const t=nowT();if(toMin(t)<toMin(r.in))return toast('وقت الانصراف يجب ألا يسبق وقت الحضور','bad');
-  if(SEC.outCheck){const why=guard();if(why)return deny('تسجيل الانصراف',why)}
-  r.out=t;calc(r);
-  const incMsg=r.early>0?' (فترة عمل غير مكتملة — انصراف قبل نهاية الدوام بـ '+fmtEarlyAr(r.early)+')':' (فترة عمل مكتملة)';
-  ATTN.unshift({id:Date.now(),emp:U.id,br:U.br,date:today(),time:t,kind:'out',msg:'سجّل الموظف '+U.name+' انصرافه الساعة '+t+incMsg,readBy:[]});
-  if(ATTN.length>300)ATTN.length=300;
-  save(true);
-  toast('سُجّل انصرافك الساعة '+t+(r.early?' — فترة عمل غير مكتملة (قبل نهاية الدوام بـ '+fmtEarlyAr(r.early)+')':''),r.early?'bad':'ok');
-  render();
+async function doLogout(){
+  if(sb){try{await sb.auth.signOut()}catch(x){}}
+  if(rtChan){try{sb.removeChannel(rtChan)}catch(x){}}
+  ST.user=null;ST.profile=null;ST.nav=false;render();
+}
+async function acceptFirstPrivacy(){
+  const cb=$('#fpCheck');if(!cb||!cb.checked)return toast('يرجى وضع علامة الصح للموافقة أولاً','bad');
+  try{
+    const {error}=await sb.from('profiles').update({privacy_accepted:true,privacy_accepted_at:new Date().toISOString()}).eq('id',ST.profile.id);
+    if(error)return toast('تعذر حفظ الموافقة','bad');
+    ST.profile.privacy_accepted=true;toast('تم توثيق موافقتك بنجاح','ok');render();
+  }catch(x){toast('خطأ في الاتصال','bad')}
 }
 
-const reserved=(id,t,skip)=>LV.filter(l=>l.emp===id&&l.type===t&&l.id!==skip&&(l.st==='pending_bm'||l.st==='pending_hr')).reduce((s,l)=>s+l.days,0);
-const avail=(e,t)=>e.bal[t]-reserved(e.id,t);
-const hasMgr=e=>{const d=brOf(e).deleg;if(d&&d.emp!==e.id&&today()>=d.from&&today()<=d.to&&emp(d.emp).on)return true;return EM.some(x=>x.on&&x.id!==e.id&&x.br===e.br&&x.role==='bm'&&RP.bm.includes('leave.l1'))};
-function reqLeave(){
-  const t=$('#lt').value,f=$('#lf').value,to=$('#lto').value,r=$('#lr').value.trim();
-  if(!r)return toast('سبب الإجازة إلزامي','bad');
-  if(!f||!to||to<f)return toast('تاريخ النهاية يجب ألا يسبق تاريخ البداية','bad');
-  if(toD(to)-toD(f)>365*864e5)return toast('الفترة أطول من سنة','bad');
-  const n=days(f,to);if(n<1)return toast('الفترة كلها عطلة رسمية','bad');
-  if(t!=='أخرى'&&n>avail(U,t))return toast('المتاح من الإجازة ال'+t+' لا يكفي ('+avail(U,t)+' أيام)','bad');
-  if(LV.some(l=>l.emp===U.id&&!['rejected','cancelled','revoked'].includes(l.st)&&f<=l.to&&to>=l.from))return toast('يوجد طلب آخر يتداخل مع هذه الفترة','bad');
-  if(REC.some(x=>x.emp===U.id&&x.date>=f&&x.date<=to))return toast('لديك حضور مسجل ضمن هذه الفترة','bad');
-  const file=t==='مرضية'?$('#latt').files[0]:null;
-  if(t==='مرضية'&&POL.sickDocDays>0&&n>=POL.sickDocDays&&!file)return toast('التقرير الطبي مطلوب للإجازة المرضية من '+POL.sickDocDays+' أيام فأكثر','bad');
-  const send=data=>{LV.unshift({id:Date.now(),emp:U.id,type:t,from:f,to:to,days:n,reason:r,att:data,st:U.role==='emp'&&hasMgr(U)?'pending_bm':'pending_hr',by1:'',seen:true});aud(U.name,'طلب إجازة '+t);toast('أُرسل الطلب للموافقة','ok');S.tabs.lv='list';render()};
-  if(!file)return send('');if(file.size>300*1024)return toast('حجم المرفق يجب ألا يتجاوز 300 كيلوبايت','bad');
-  const rd=new FileReader();rd.onload=()=>ATTRE.test(rd.result)?send(rd.result):toast('المرفق يجب أن يكون PDF أو صورة JPG أو PNG','bad');rd.readAsDataURL(file);
-}
-function openAtt(id){const l=LV.find(x=>x.id===id);if(!l||!l.att||!(l.emp===U.id||can('leave.l2')))return;const [h,b]=l.att.split(','),type=h.slice(5,h.indexOf(';')),bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);download('medical-'+l.id+'.'+({'application/pdf':'pdf','image/jpeg':'jpg','image/png':'png'})[type],new Blob([u],{type:type}),type)}
-const attBtn=l=>!l.att?'':(l.emp===U.id||can('leave.l2'))?`<div><button class="btn sm sec" onclick="openAtt(${l.id})">تنزيل التقرير الطبي</button></div>`:'<div class="mu sm">يوجد تقرير طبي، تطّلع عليه الموارد البشرية</div>';
-function cancelLeave(id){const l=LV.find(x=>x.id===id);if(!l||l.emp!==U.id||(l.st!=='pending_bm'&&l.st!=='pending_hr'))return;ask('إلغاء طلب الإجازة؟',()=>{l.st='cancelled';aud(U.name,'إلغاء طلب إجازة');toast('أُلغي الطلب','ok');render()})}
-const delegBr=e=>BR.filter(b=>b.deleg&&b.deleg.emp===e.id&&today()>=b.deleg.from&&today()<=b.deleg.to).map(b=>b.id);
-const canL1=e=>(can('leave.l1')&&(can('team.all')||e.br===U.br))||delegBr(U).includes(e.br);
-function pendingFor(){return LV.filter(l=>{const e=emp(l.emp);if(!e||l.emp===U.id)return false;if(l.st==='pending_bm')return canL1(e);return l.st==='pending_hr'&&can('leave.l2')&&l.by1Id!==U.id})}
-function pendingReqs(){return REQ.filter(q=>{if(q.st!=='pending'||q.emp===U.id)return false;const e=emp(q.emp);if(!e)return false;return q.kind==='fix'?can('att.edit'):canL1(e)||can('leave.l2')})}
-const pendCount=()=>pendingFor().length+pendingReqs().length;
-function decide(id,yes){
-  const l=pendingFor().find(x=>x.id===id);if(!l)return;const lv=l.st==='pending_bm'?1:2,e=emp(l.emp);
-  if(yes){
-    if(lv===1){l.st='pending_hr';l.by1=U.name;l.by1Id=U.id}
-    else{
-      if(REC.some(r=>r.emp===e.id&&r.date>=l.from&&r.date<=l.to))return toast('للموظف حضور مسجل ضمن هذه الفترة','bad');
-      if(l.type!=='أخرى'){if(l.days>e.bal[l.type])return toast('رصيد الموظف لم يعد يكفي ('+e.bal[l.type]+' أيام)','bad');e.bal[l.type]-=l.days}
-      l.st='approved';l.by2=U.name;
+async function punch(kind){
+  const b=myBranch();if(!b)return toast('لم يتم ربطك بفرع بعد','bad');
+  if(ST.tenant.require_gps_on&&!ST.gps.ok)return toast('خدمة الـ GPS غير مفعّلة — لا يمكن التحضير نهائياً إلا بعد تشغيل الموقع','bad');
+  if(ST.tenant.max_gps_acc&&ST.gps.acc>ST.tenant.max_gps_acc)return toast('دقة الـ GPS ضعيفة (±'+ST.gps.acc+' م). حدّث موقعك في مكان مفتوح','bad');
+  if(ST.gps.dist>b.radius_m)return toast('أنت خارج نطاق الفرع ('+ST.gps.dist+' م، المسموح '+b.radius_m+' م)','bad');
+  const td=localISO(new Date()),tm=nowHM();
+  const existing=ST.att.find(r=>r.employee_id===ST.profile.id&&r.work_date===td);
+  try{
+    if(kind==='in'){
+      if(existing)return toast('سبق تسجيل حضورك اليوم','bad');
+      const late=Math.max(0,toMin(tm)-toMin(b.work_start)>b.grace_min?toMin(tm)-toMin(b.work_start):0);
+      const {error}=await sb.from('attendance_records').insert({
+        tenant_id:ST.profile.tenant_id,employee_id:ST.profile.id,branch_id:b.id,work_date:td,
+        check_in:tm,status:late>0?'late':'present',late_min:late,gps_lat:ST.gps.lat,gps_lng:ST.gps.lng,gps_dist_m:ST.gps.dist,gps_acc_m:ST.gps.acc
+      });
+      if(error)return toast(error.message,'bad');
+      await sb.from('notifications').insert({tenant_id:ST.profile.tenant_id,target_scope:'branch_mgr',target_branch_id:b.id,category:'تحضير',title:'تسجيل حضور',body:'سجّل '+ST.profile.full_name+' حضوره الساعة '+tm+' (GPS: '+ST.gps.dist+' م)',created_by:ST.profile.id});
+      toast('تم تسجيل حضورك بنجاح الساعة '+tm,'ok');
+    }else{
+      if(!existing||existing.check_out)return;
+      const early=Math.max(0,toMin(b.work_end)-toMin(tm));
+      const {error}=await sb.from('attendance_records').update({check_out:tm,early_min:early,incomplete_period:early>0}).eq('id',existing.id);
+      if(error)return toast(error.message,'bad');
+      const note=early>0?' (فترة عمل غير مكتملة — قبل الدوام بـ '+fmtEarlyAr(early)+')':' (فترة عمل مكتملة)';
+      await sb.from('notifications').insert({tenant_id:ST.profile.tenant_id,target_scope:'branch_mgr',target_branch_id:b.id,category:'تحضير',title:'تسجيل انصراف',body:'سجّل '+ST.profile.full_name+' انصرافه الساعة '+tm+note,created_by:ST.profile.id});
+      toast('تم تسجيل انصرافك'+note,early>0?'bad':'ok');
     }
-  }else{
-    const w=($('#rj'+id).value||'').trim();if(!w)return toast('اكتب سبب الرفض أولاً','bad');
-    l.st='rejected';l.rej={by:U.name,role:lv===1?'مدير الفرع':'الموارد البشرية',why:w};
-  }
-  l.seen=false;aud(U.name,(yes?'موافقة':'رفض')+' على إجازة '+e.name);toast(yes?'تمت الموافقة':'تم الرفض مع ذكر السبب','ok');render();
-}
-function tglExt(id){
-  if(!can('ext.grant'))return;const e=emp(id);
-  if(e.ext&&e.ext.to>=today()){e.ext=null;aud(U.name,'سحب المهمة الخارجية: '+e.name);toast('أُوقفت المهمة الخارجية','ok')}
-  else{const to=$('#ex'+id).value;if(!to||to<today())return toast('اختر تاريخ انتهاء المهمة','bad');e.ext={from:today(),to:to};aud(U.name,'منح مهمة خارجية حتى '+to+': '+e.name);toast('فُعّلت المهمة الخارجية حتى '+to,'ok')}
-  render();
-}
-function upsert(e,d,i,o,by,why){let r=recOf(e.id,d);const old=r?r.in+' - '+(r.out||'بدون انصراف'):'لا يوجد سجل';if(r){r.in=i;r.out=o||null;calc(r)}else{r=mkRec(e,d,i,o);REC.push(r)}r.manual={by:by,why:why};return old}
-function fixErr(e,d,i,o){if(!d||!i)return'التاريخ ووقت الحضور مطلوبان';if(d>today())return'لا يمكن تسجيل حضور في المستقبل';if(d<e.since)return'التاريخ يسبق بداية سجل الموظف';if(o&&toMin(o)<toMin(i))return'وقت الانصراف يجب ألا يسبق وقت الحضور';if(leaveOn(e.id,d))return'يوجد إجازة معتمدة في هذا اليوم';return''}
-function fixAtt(id){
-  if(!can('att.edit'))return;if(id===U.id)return toast('لا يمكنك تصحيح حضورك بنفسك','bad');
-  const e=emp(id),d=$('#fxd').value,i=$('#fxi').value,o=$('#fxo').value,w=$('#fxw').value.trim(),er=fixErr(e,d,i,o);
-  if(er)return toast(er,'bad');if(!w)return toast('سبب التصحيح إلزامي','bad');
-  const old=upsert(e,d,i,o,U.name,w);aud(U.name,'تصحيح حضور '+e.name+' بتاريخ '+d+' من ('+old+') إلى ('+i+' - '+(o||'بدون انصراف')+')، السبب: '+w);toast('حُفظ التصحيح','ok');render();
-}
-const missed=id=>REC.filter(r=>r.emp===id&&!r.out&&r.date<today()&&!REQ.some(q=>q.emp===id&&q.kind==='fix'&&q.date===r.date&&q.st==='pending')).sort((a,b)=>b.date.localeCompare(a.date));
-const permUsed=(id,month,skip)=>REQ.filter(q=>q.kind==='perm'&&q.emp===id&&q.id!==skip&&q.date.slice(0,7)===month&&(q.st==='pending'||q.st==='approved')).reduce((s,q)=>s+toMin(q.to)-toMin(q.from),0);
-function sendReq(kind){
-  if(!can('leave.self'))return;const k=kind==='fix'?'f':'p',d=$('#'+k+'d').value,i=$('#'+k+'i').value,o=$('#'+k+'o').value,w=$('#'+k+'w').value.trim();
-  if(!w)return toast('السبب إلزامي','bad');
-  if(REQ.some(q=>q.emp===U.id&&q.kind===kind&&q.date===d&&q.st==='pending'&&(kind==='fix'||(i<q.to&&o>q.from))))return toast('لديك طلب معلق لهذا اليوم','bad');
-  if(kind==='fix'){
-    if(d<today()&&!can('att.fix_past'))return toast('لا يمكن تصحيح حضور يوم سابق بعد انتهاء اليوم. التصحيح متاح في نفس اليوم فقط','bad');
-    const er=fixErr(U,d,i,o);if(er)return toast(er,'bad');if(d<today()&&!o)return toast('وقت الانصراف مطلوب لليوم السابق','bad');
-  }else{
-    if(!d||!i||!o||toMin(o)<=toMin(i))return toast('أدخل التاريخ ووقتين صحيحين','bad');
-    if(d<U.since||isOff(d)||leaveOn(U.id,d))return toast('هذا اليوم ليس يوم عمل لك','bad');
-    const s=(recOf(U.id,d)||{}).sch||schOf(U);
-    if(toMin(i)<toMin(s.start)||toMin(o)>toMin(s.end))return toast('الاستئذان يجب أن يكون ضمن الدوام ('+s.start+' إلى '+s.end+')','bad');
-    if(REQ.some(q=>q.emp===U.id&&q.kind==='perm'&&q.date===d&&q.st==='approved'&&i<q.to&&o>q.from))return toast('يتداخل مع استئذان معتمد','bad');
-    if(POL.permMax&&permUsed(U.id,d.slice(0,7))+toMin(o)-toMin(i)>POL.permMax*60)return toast('تجاوزت حد الاستئذان الشهري ('+POL.permMax+' ساعات)','bad');
-  }
-  REQ.unshift({id:Date.now(),emp:U.id,kind:kind,date:d,from:i,to:o||null,reason:w,st:'pending',seen:true});
-  aud(U.name,kind==='fix'?'طلب تصحيح حضور':'طلب استئذان');toast('أُرسل الطلب','ok');S.tabs.req='list';render();
-}
-function cancelReq(id){const q=REQ.find(x=>x.id===id);if(!q||q.emp!==U.id||q.st!=='pending')return;ask('إلغاء الطلب؟',()=>{q.st='cancelled';aud(U.name,'إلغاء طلب');render()})}
-function decideReq(id,yes){
-  const q=pendingReqs().find(x=>x.id===id);if(!q)return;const e=emp(q.emp),nm=q.kind==='fix'?'تصحيح حضور':'استئذان';
-  if(yes){if(q.kind==='fix'){const er=fixErr(e,q.date,q.from,q.to);if(er)return toast(er,'bad');upsert(e,q.date,q.from,q.to,U.name,q.reason);q.st='approved'}else{q.st='approved';const r=recOf(e.id,q.date);if(r)calc(r)}}
-  else{const w=$('#rq'+id).value.trim();if(!w)return toast('اكتب سبب الرفض أولاً','bad');q.st='rejected';q.why=w}
-  q.by=U.name;q.seen=false;aud(U.name,(yes?'موافقة على ':'رفض ')+nm+' لـ '+e.name+' بتاريخ '+q.date);toast(yes?'تمت الموافقة':'تم الرفض','ok');render();
-}
-function revoke(id){
-  const l=LV.find(x=>x.id===id),t=today();if(!l||!can('leave.l2')||l.emp===U.id||l.st!=='approved'||l.to<t)return;
-  const w=$('#rv'+id).value.trim();if(!w)return toast('سبب الإلغاء إلزامي','bad');
-  const whole=l.from>=t,back=whole?l.days:Math.min(l.days,days(t,l.to)),e=emp(l.emp);
-  ask((whole?'إلغاء إجازة ':'قطع إجازة ')+e.name+' وإعادة '+back+' أيام؟',()=>{
-    if(l.type!=='أخرى')e.bal[l.type]+=back;l.cut={by:U.name,why:w,back:back};
-    if(whole)l.st='revoked';else{l.to=addDays(t,-1);l.days-=back}
-    l.seen=false;aud(U.name,(whole?'إلغاء':'قطع')+' إجازة معتمدة لـ '+e.name+'، السبب: '+w);toast('أُعيد الرصيد للموظف','ok');render();
-  });
-}
-const renewed=(e,k)=>POL.ent[k]+(k==='سنوية'?Math.min(Math.max(e.bal[k],0),POL.carry):0);
-function renew(){
-  if(!can('bal.manage'))return;const y=POL.renewed+1;
-  ask('تجديد أرصدة جميع الموظفين لسنة '+y+'؟',()=>{EM.forEach(e=>LTYPES.slice(0,3).forEach(k=>e.bal[k]=renewed(e,k)));POL.renewed=y;aud(U.name,'تجديد أرصدة الإجازات لسنة '+y);toast('جُددت أرصدة سنة '+y,'ok');render()});
-}
-function setPol(k,v){if(!can('bal.manage'))return;v=Number(v);const max=k==='permMax'?100:365;if(!(Number.isInteger(v)&&v>=0&&v<=max)){toast('أدخل رقماً صحيحاً بين 0 و'+max,'bad');return render()}if(LTYPES.includes(k))POL.ent[k]=v;else POL[k]=v;aud(U.name,'تعديل سياسة الإجازات: '+k+' = '+v);toast('حُفظت السياسة','ok');render()}
-const canDeleg=b=>can('emp.manage')||(can('leave.l1')&&U.br===b.id);
-function setDeleg(bid){const b=BR.find(x=>x.id===bid);if(!canDeleg(b))return;const id=+$('#dge').value,f=$('#dgf').value,t=$('#dgt').value;if(!id||!f||!t||t<f||t<today())return toast('اختر الموظف وفترة صحيحة','bad');const e=emp(id);if(!e||!e.on||e.id===U.id)return;b.deleg={emp:id,from:f,to:t};aud(U.name,'تعيين '+e.name+' مديراً بديلاً لـ '+b.name);toast('عُيّن المدير البديل','ok');render()}
-function clearDeleg(bid){const b=BR.find(x=>x.id===bid);if(!canDeleg(b))return;b.deleg=null;aud(U.name,'إلغاء المدير البديل لـ '+b.name);render()}
-
-/* ---------- إرسال الإشعارات والتنبيهات ---------- */
-function sendBroadcast(){
-  if(!can('notif.send'))return;
-  const sc=$('#bscope').value,cat=$('#bcat').value,title=$('#btitle').value.trim(),body=$('#bbody').value.trim();
-  const br=sc==='branch'?+$('#bbr').value:0,emId=sc==='emp'?+$('#bemp').value:0;
-  if(!title||!body)return toast('أدخل عنوان التنبيه ونصه','bad');
-  if(sc==='emp'&&!emId)return toast('اختر الموظف المستهدف','bad');
-  BCAST.unshift({id:Date.now(),date:today(),time:nowT(),by:U.name,role:ROLES[U.role],cat,title,body,scope:sc,br,emp:emId,readBy:[U.id]});
-  if(BCAST.length>300)BCAST.length=300;
-  const targetTxt=sc==='all'?'جميع الموظفين':sc==='branch'?brn(br):emp(emId).name;
-  aud(U.name,'إرسال تنبيه ('+cat+') إلى '+targetTxt+': '+title);
-  toast('تم إرسال التنبيه إلى '+targetTxt,'ok');S.tabs.notif='inbox';render();
+    await loadData();
+  }catch(x){toast('تعذر حفظ البصمة','bad')}
 }
 
-/* ---------- الدردشة السرية الموجهة ---------- */
-const isChatReceiver=()=>!!U&&can('chat.manage')&&Object.hasOwn(CHAT_TARGETS,U.role);
-function sendChat(){
-  const txt=$('#chatIn').value.trim();if(!txt)return;
-  if(isChatReceiver()){
-    const target=emp(S.chatEmp);if(!target)return;
-    MSG.push({id:Date.now(),emp:target.id,toRole:U.role,fromId:U.id,fromName:U.name,fromRole:ROLES[U.role],text:txt,date:today(),time:nowT(),readByMgr:true,readByEmp:false});
-    aud(U.name,'رد في الدردشة الخاصة على '+target.name);
-  }else{
-    const toRole=S.chatRole||'hr';
-    MSG.push({id:Date.now(),emp:U.id,toRole:toRole,fromId:U.id,fromName:U.name,fromRole:ROLES[U.role],text:txt,date:today(),time:nowT(),readByMgr:false,readByEmp:true});
-    save(true);
-  }
-  if(MSG.length>500)MSG.length=500;
-  toast('أُرسلت الرسالة بسرية تامة للجهة المختارة','ok');render();
-}
-function unreadChats(){
-  if(!U)return 0;
-  if(isChatReceiver())return MSG.filter(m=>m.toRole===U.role&&!m.readByMgr).length;
-  return MSG.filter(m=>m.emp===U.id&&!m.readByEmp).length;
+async function sendChatMsg(){
+  const txt=($('#chatIn').value||'').trim();if(!txt)return;
+  const isMgr=['hr','gm','admin'].includes(ST.profile.role);
+  const payload=isMgr
+    ?{tenant_id:ST.profile.tenant_id,employee_id:ST.chatEmp,to_role:ST.profile.role,sender_id:ST.profile.id,sender_name:ST.profile.full_name,sender_role:ROLES[ST.profile.role],body:txt}
+    :{tenant_id:ST.profile.tenant_id,employee_id:ST.profile.id,to_role:ST.chatRole,sender_id:ST.profile.id,sender_name:ST.profile.full_name,sender_role:ROLES[ST.profile.role],body:txt};
+  if(isMgr&&!ST.chatEmp)return toast('اختر موظفاً أولاً','bad');
+  try{
+    const {error}=await sb.from('chat_messages').insert(payload);
+    if(error)return toast(error.message,'bad');
+    $('#chatIn').value='';await loadData();
+  }catch(x){toast('تعذر إرسال الرسالة','bad')}
 }
 
-/* ---------- استيراد الموظفين ---------- */
-const HEAD=['الاسم','اسم المستخدم','الفرع','نوع الحساب','المسمى الوظيفي','الجوال','البريد','القسم'];
-function parseCSV(t){t=t.replace(/^\ufeff/,'');const first=t.split(/\r?\n/)[0],sep=first.split(';').length>first.split(',').length?';':',',rows=[];let row=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"'&&c==='')q=true;else if(ch===sep){row.push(c);c=''}else if(ch==='\n'){row.push(c);rows.push(row);row=[];c=''}else if(ch!=='\r')c+=ch}if(c!==''||row.length){row.push(c);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()!==''))}
-function checkImport(text){const out={rows:[],errors:[]};if(text.includes('\ufffd')){out.errors.push('ترميز الملف غير مدعوم. احفظه بصيغة CSV UTF-8');return out}const r=parseCSV(text);if(!r.length||r[0].slice(0,4).map(x=>x.trim()).join('|')!==HEAD.slice(0,4).join('|')){out.errors.push('أعمدة الملف لا تطابق القالب');return out}if(r.length<2){out.errors.push('لا يوجد موظفون في الملف');return out}const seen=new Set(EM.map(e=>e.user));r.slice(1).forEach((c,i)=>{const v=k=>(c[k]||'').trim(),n=v(0),u=v(1).toLowerCase(),b=BR.find(x=>x.name===v(2)),role=Object.keys(ROLES).find(k=>ROLES[k]===v(3)),er=[];if(!n)er.push('الاسم مفقود');if(!/^[a-z0-9._-]{3,}$/.test(u))er.push('اسم المستخدم غير صالح');else if(seen.has(u))er.push('اسم المستخدم مكرر');seen.add(u);if(!b)er.push('الفرع غير موجود');if(!role)er.push('نوع الحساب غير معروف');if(er.length)out.errors.push('السطر '+(i+2)+': '+er.join('، '));else{let ph=v(5);if(/^5\d{8}$/.test(ph))ph='0'+ph;out.rows.push({name:n,user:u,br:b.id,role:role,title:v(4)||ROLES[role],phone:ph,email:v(6),dept:v(7)})}});return out}
-const tmpPw=()=>{const abc='abcdefghjkmnpqrstuvwxyz23456789';return 'Tmp'+Array.from(crypto.getRandomValues(new Uint8Array(Math.max(SEC.minPw,10))),n=>abc[n%abc.length]).join('')+'7a'};
-function readImport(){if(!can('emp.manage'))return;const f=$('#empf').files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{S.imp=checkImport(rd.result);S.creds=null;render()};rd.readAsText(f,'utf-8')}
-function doImport(){if(!can('emp.manage')||!S.imp||S.imp.errors.length)return;const creds=[['الاسم','اسم المستخدم','كلمة المرور المؤقتة']];S.imp.rows.forEach(x=>{const e=E(Math.max(...EM.map(m=>m.id))+1,x.name,x.user,x.br,x.role);Object.assign(e,{title:x.title,phone:x.phone,email:x.email,dept:x.dept,nid:'',emg:'',since:localISO(new Date()),hired:localISO(new Date()),dev:false,devId:'',privacyAccepted:false,mustChange:true,pw:tmpPw()});EM.push(e);creds.push([e.name,e.user,e.pw])});aud(U.name,'استيراد '+(creds.length-1)+' موظفين من ملف');toast('أُضيف '+(creds.length-1)+' موظفين','ok');S.imp=null;S.creds=creds;render()}
-const impTemplate=()=>download('employees-template.csv',toCSV([HEAD,['الاسم الكامل','user.name',BR[0].name,ROLES.emp,'محاسب','0500000000','user@company.com','المالية']]),'text/csv;charset=utf-8');
-const saveCreds=()=>{if(S.creds&&can('emp.manage'))download('temp-passwords.csv',toCSV(S.creds),'text/csv;charset=utf-8')};
-
-/* ---------- التقرير الشهري ---------- */
-const PAYH=['الرقم','الموظف','الفرع','أيام العمل','حضور','غياب','سنوية','مرضية','طارئة','أخرى','مرات التأخير','دقائق التأخير','دقائق خروج مبكر','استئذان','إضافي','بصمات ناقصة'];
-const payFrom=()=>S.pf||today().slice(0,8)+'01',payTo=()=>S.pt||today();
-function payRows(){
-  const f=payFrom(),t=payTo();
-  const list=EM.filter(e=>(can('team.all')?(!S.br||e.br===S.br):e.br===U.br)&&(e.on||(!!e.offAt&&e.offAt>=f)));
-  return list.map(e=>{
-    const s=sumUp(histRange(e,f,!e.on&&e.offAt<t?e.offAt:t)),lv=k=>s.h.filter(x=>x.st==='leave'&&x.type===k).length;
-    const pm=REQ.filter(q=>q.kind==='perm'&&q.st==='approved'&&q.emp===e.id&&q.date>=f&&q.date<=t).reduce((a,q)=>a+toMin(q.to)-toMin(q.from),0);
-    const b=brOf(e);
-    return[empCode(e.id),e.name,b.name,s.n+s.lv,s.pres,s.abs,lv('سنوية'),lv('مرضية'),lv('طارئة'),lv('أخرى'),s.late,s.min,s.earlyMin,pm,fmtH(s.ot),s.miss];
-  });
-}
-const payTable=()=>`<table><tr>${PAYH.map(h=>`<th>${h}</th>`).join('')}</tr>${payRows().map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`;
-function setRange(k,v){S[k]=v;if(payTo()<payFrom()){toast('تاريخ النهاية يسبق البداية','bad');S[k]=''}render()}
-function payCSV(){if(!any(['report.branch','report.all']))return;aud(U.name,'تصدير التقرير الشهري');download('payroll-'+payFrom()+'_'+payTo()+'.csv',toCSV([PAYH].concat(payRows())),'text/csv;charset=utf-8')}
-function payDoc(){if(!any(['report.branch','report.all']))return;aud(U.name,'تنزيل التقرير الشهري للطباعة');download('report-'+payFrom()+'_'+payTo()+'.html',`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>تقرير الحضور</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Tahoma,sans-serif;font-size:11px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:4px;text-align:center}@media print{button{display:none}}</style><button onclick="print()">طباعة أو حفظ PDF</button><h2>${esc(BRAND.name)} — تقرير الحضور من ${payFrom()} إلى ${payTo()}</h2>${payTable()}<p>أعده: ${esc(U.name)}</p></html>`,'text/html;charset=utf-8')}
-
-/* ---------- إدارة الموظفين والنقل بقرار إداري ---------- */
-function addEmp(){
-  if(!can('emp.manage'))return;
-  const n=$('#an').value.trim(),u=$('#au').value.trim().toLowerCase(),p=$('#ap').value;
-  if(!n||!u)return toast('أكمل الاسم واسم المستخدم','bad');
-  if(!/^[a-z0-9._-]{3,}$/.test(u))return toast('اسم المستخدم حروف إنجليزية صغيرة وأرقام (3 على الأقل)','bad');
-  const pe=pwErr(p);if(pe)return toast(pe,'bad');
-  if(EM.some(x=>x.user===u))return toast('اسم المستخدم مستخدم من قبل','bad');
-  const e=E(Math.max(...EM.map(x=>x.id))+1,n,u,+$('#ab').value,$('#ar').value);
-  e.pw=p;e.since=localISO(new Date());e.hired=e.since;e.dev=false;e.devId='';e.privacyAccepted=false;e.mustChange=true;
-  if($('#at').value.trim())e.title=$('#at').value.trim();if($('#aph').value.trim())e.phone=$('#aph').value.trim();
-  EM.push(e);S.det=e.id;S.empQ=e.name;aud(U.name,'إضافة الموظف '+n+' ('+empCode(e.id)+') في '+brn(e.br));toast('أُضيف '+n+' بنجاح','ok');S.tabs.emps='search';render();
-}
-function transferEmp(){
-  if(!can('emp.transfer'))return;
-  const id=+$('#trEmp').value,toBr=+$('#trBr').value,dec=$('#trDec').value.trim();
-  const e=emp(id);if(!e)return toast('اختر الموظف','bad');
-  if(e.br===toBr)return toast('الموظف يعمل بالفعل في هذا الفرع','bad');
-  if(!dec)return toast('يجب كتابة رقم أو نص القرار الإداري للنقل','bad');
-  const oldBr=brn(e.br),newBr=brn(toBr);
-  e.br=toBr;BR.forEach(b=>{if(b.deleg&&b.deleg.emp===id)b.deleg=null});
-  e.transfers=e.transfers||[];e.transfers.unshift({date:today(),from:oldBr,to:newBr,decision:dec,by:U.name});
-  BCAST.unshift({id:Date.now(),date:today(),time:nowT(),by:U.name,role:ROLES[U.role],cat:'قرار إداري',title:'قرار نقل إلى '+newBr,body:'تم نقلك من '+oldBr+' إلى '+newBr+' بحسب القرار الإداري: '+dec,scope:'emp',br:0,emp:e.id,readBy:[]});
-  aud(U.name,'نقل الموظف '+e.name+' من '+oldBr+' إلى '+newBr+' بحسب القرار الإداري: '+dec);
-  toast('تم نقل '+e.name+' إلى '+newBr+' وتوثيق القرار الإداري','ok');render();
-}
-const lastAdmin=e=>e.role==='admin'&&e.on&&EM.filter(x=>x.role==='admin'&&x.on).length===1;
-function setRole(id,v){const e=emp(id);if(id===U.id){toast('لا يمكنك تغيير نوع حسابك بنفسك','bad');return render()}if(lastAdmin(e)){toast('يجب أن يبقى مدير نظام واحد على الأقل','bad');return render()}e.role=v;aud(U.name,'تغيير نوع حساب '+e.name+' إلى '+ROLES[v]);toast('تغيّر نوع الحساب إلى '+ROLES[v],'ok');render()}
-function setName(id,v){v=v.trim();if(!v){toast('الاسم مطلوب','bad');return render()}const e=emp(id),o=e.name;e.name=v;aud(U.name,'تغيير اسم '+o+' إلى '+v);toast('حُفظ الاسم','ok');render()}
-function empAct(id,k){
-  const e=emp(id);
-  if(k==='dev'){e.dev=false;e.devId='';aud(U.name,'إعادة تعيين جهاز '+e.name)}
-  else if(k==='pw'){const t=tmpPw();e.pw=t;e.mustChange=true;e.locked=false;e.fails=0;S.tmp={id:id,pw:t};aud(U.name,'إعادة تعيين كلمة مرور '+e.name)}
-  else if(k==='unlock'){e.locked=false;e.fails=0;aud(U.name,'فك قفل '+e.name)}
-  else if(k==='on'){if(id===U.id)return toast('لا يمكنك تعطيل حسابك','bad');if(lastAdmin(e))return toast('يجب أن يبقى مدير نظام واحد على الأقل','bad');e.on=!e.on;e.offAt=e.on?'':localISO(new Date());aud(U.name,(e.on?'تفعيل ':'تعطيل ')+e.name)}
-  toast('تم تنفيذ الإجراء','ok');render();
-}
-function setF(id,k,v){emp(id)[k]=v.trim();aud(U.name,'تعديل بيانات '+emp(id).name);toast('حُفظ التعديل','ok')}
-function setBal(id,t,v){v=parseInt(v);if(!(v>=0&&v<=365)){toast('الرصيد بين 0 و365','bad');return render()}emp(id).bal[t]=v;aud(U.name,'تعديل رصيد '+t+' لـ '+emp(id).name);toast('حُفظ الرصيد','ok')}
-function pickPhoto(id){
-  const f=$('#ph'+id).files[0];if(!f)return;if(!f.type||f.type.indexOf('image/')!==0)return toast('اختر ملف صورة','bad');
-  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=240/Math.min(im.width,im.height);c.width=240;c.height=240;c.getContext('2d').drawImage(im,(240-im.width*s)/2,(240-im.height*s)/2,im.width*s,im.height*s);emp(id).photo=c.toDataURL('image/jpeg',.8);aud(U.name,'تحديث صورة '+emp(id).name);toast('حُفظت الصورة','ok');render()};im.onerror=()=>toast('تعذرت قراءة الصورة','bad');im.src=r.result};r.readAsDataURL(f);
-}
-function setSec(k,v){
-  if(k==='geoMode')SEC[k]=['both','gps_only','net_only','any'].includes(v)?v:'gps_only';
-  else if(typeof SEC[k]==='boolean')SEC[k]=!!v;
-  else{v=parseInt(v);const r={minPw:[6,32],maxFails:[2,10],idle:[1,60],maxGpsAcc:[20,500]}[k];if(!(v>=r[0]&&v<=r[1])){toast('القيمة بين '+r[0]+' و'+r[1],'bad');return render()}SEC[k]=v}
-  aud(U.name,'تعديل إعداد حماية: '+k);toast('حُفظ الإعداد ويسري فوراً','ok');render();
-}
-function setSch(id,k,v){
-  const b=BR.find(x=>x.id===id);
-  if(k==='grace'){v=parseInt(v);if(!(v>=0&&v<=120)){toast('فترة السماح بين 0 و120 دقيقة','bad');return render()}}
-  else{if(!v)return render();const s=k==='start'?v:b.start,f=k==='end'?v:b.end;if(toMin(f)<=toMin(s)){toast('وقت الانصراف يجب أن يكون بعد وقت الحضور','bad');return render()}}
-  b[k]=v;aud(U.name,'تعديل دوام '+b.name);toast('حُفظ الدوام','ok');render();
-}
-function setEmpSch(id,k,v){
-  const e=emp(id),b=brOf(e);
-  if(k==='mode'){e.sch=v==='c'?{start:b.start,end:b.end,grace:b.grace}:null;aud(U.name,(e.sch?'دوام خاص لـ ':'إلغاء الدوام الخاص لـ ')+e.name);toast(e.sch?'فُعّل الدوام الخاص':'عاد الموظف لدوام فرعه','ok');return render()}
-  const s=e.sch;
-  if(k==='grace'){v=parseInt(v);if(!(v>=0&&v<=120)){toast('فترة السماح بين 0 و120 دقيقة','bad');return render()}}
-  else{if(!v)return render();const a=k==='start'?v:s.start,z=k==='end'?v:s.end;if(toMin(z)<=toMin(a)){toast('وقت الانصراف يجب أن يكون بعد وقت الحضور','bad');return render()}}
-  s[k]=v;aud(U.name,'تعديل الدوام الخاص بـ '+e.name);toast('حُفظ الدوام الخاص بالموظف','ok');render();
-}
-function setOt(v){v=parseInt(v);if(!(v>=0&&v<=120)){toast('القيمة بين 0 و120 دقيقة','bad');return render()}W.ot=v;aud(U.name,'تعديل حد الساعات الإضافية');toast('حُفظ حد الساعات الإضافية','ok');render()}
-function setOff(day,on){if(!can('hol.manage'))return;const t=localISO(new Date()),s=new Set(offDays(t));if(on)s.add(day);else s.delete(day);if(s.size>6){toast('يجب أن يبقى يوم عمل واحد على الأقل','bad');return render()}const x=CAL.off.find(o=>o.from===t);if(x)x.days=[...s];else CAL.off.push({from:t,days:[...s]});aud(U.name,'تعديل العطلة الأسبوعية');toast('تسري العطلة الأسبوعية الجديدة من اليوم','ok');render()}
-function addHol(){if(!can('hol.manage'))return;const n=$('#hn').value.trim(),f=$('#hf').value,t=$('#ht').value;if(!n||!f||!t||t<f)return toast('أدخل اسم العطلة وتاريخين صحيحين','bad');CAL.hol.push({id:Date.now(),name:n,from:f,to:t});aud(U.name,'إضافة عطلة '+n+' من '+f+' إلى '+t);toast('أُضيفت العطلة','ok');render()}
-function delHol(id){if(!can('hol.manage'))return;const i=CAL.hol.findIndex(h=>h.id===id);if(i<0)return;ask('حذف العطلة؟',()=>{const h=CAL.hol.splice(i,1)[0];aud(U.name,'حذف عطلة '+h.name);render()})}
-const NETRE=/^((25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(25[0-5]|2[0-4]\d|1?\d?\d)\/(3[0-2]|[12]?\d)$/;
-function delBr(id){if(!can('br.manage'))return;const b=BR.find(x=>x.id===id);if(BR.length<2)return toast('لا يمكن حذف الفرع الوحيد','bad');const n=EM.filter(e=>e.br===id).length;if(n)return toast('انقل موظفي الفرع أولاً ('+n+')','bad');ask('حذف '+b.name+'؟',()=>{BR.splice(BR.indexOf(b),1);if(S.br===id)S.br=0;if(S.schBr===id)S.schBr=BR[0].id;aud(U.name,'حذف '+b.name);toast('حُذف الفرع','ok');render()})}
-function addBr(){if(!can('br.manage'))return;const n=$('#bn').value.trim(),la=parseFloat($('#bla').value),lo=parseFloat($('#blo').value),r=parseInt($('#brr').value),net=$('#bnet').value.trim();if(!n)return toast('اسم الفرع مطلوب','bad');if(!(la>=-90&&la<=90&&lo>=-180&&lo<=180))return toast('الإحداثيات غير صحيحة','bad');if(!(r>=20&&r<=2000))return toast('نصف القطر بين 20 و2000 متر','bad');if(!NETRE.test(net))return toast('نطاق الشبكة بصيغة مثل 192.168.1.0/24','bad');BR.push({id:Math.max(...BR.map(x=>x.id))+1,name:n,lat:la,lng:lo,r:r,net:net,start:'08:00',end:'16:00',grace:15});aud(U.name,'إضافة فرع '+n);toast('أُضيف '+n,'ok');S.tabs.brs='list';render()}
-function setBr(id,k,v){if(!can('br.manage'))return;const b=BR.find(x=>x.id===id),bad=()=>{toast('قيمة غير صحيحة','bad');render()};v=v.trim();if(k==='name'){if(!v)return bad();b.name=v}else if(k==='net'){if(!NETRE.test(v))return bad();b.net=v}else{const x=Number(v),lim={lat:[-90,90],lng:[-180,180],r:[20,2000]}[k];if(v===''||!(x>=lim[0]&&x<=lim[1]))return bad();b[k]=k==='r'?Math.round(x):x}aud(U.name,'تعديل '+b.name);toast('حُفظ التعديل','ok')}
-function geo(id){const b=BR.find(x=>x.id===id);try{navigator.geolocation.getCurrentPosition(p=>{b.lat=+p.coords.latitude.toFixed(6);b.lng=+p.coords.longitude.toFixed(6);aud(U.name,'تعيين إحداثيات GPS لـ '+b.name);toast('تم تعيين موقع الفرع على موقعك الحالي بدقة','ok');render()},()=>toast('تعذر تحديد موقعك. اسمح للمتصفح بالوصول للـ GPS','bad'),{enableHighAccuracy:true})}catch(x){toast('المتصفح لا يدعم تحديد الموقع','bad')}}
-function tgl(r,p){
-  if(!can('perm.manage'))return;
-  if(ADMIN_ONLY_PERMS.includes(p)&&r!=='admin')return toast('هذه الصلاحية حصرية لمدير النظام فقط','bad');
-  if(p==='chat.manage'&&r==='bm')return toast('مدير الفرع لا يستقبل دردشات الموظفين','bad');
-  const i=RP[r].indexOf(p);if(i<0)RP[r].push(p);else RP[r].splice(i,1);
-  aud(U.name,(i<0?'منح':'سحب')+' صلاحية "'+P[p]+'" '+(i<0?'إلى ':'من ')+ROLES[r]);toast('حُدّثت الصلاحيات وتُطبّق فعلياً','ok');render();
+async function submitLeave(){
+  const type=$('#lt').value,from_d=$('#lf').value,to_d=$('#lto').value,reason=($('#lr').value||'').trim();
+  if(!from_d||!to_d||to_d<from_d||!reason)return toast('أكمل التواريخ وسبب الإجازة','bad');
+  try{
+    const {error}=await sb.from('leave_requests').insert({tenant_id:ST.profile.tenant_id,employee_id:ST.profile.id,leave_type:type,from_date:from_d,to_date:to_d,reason,status:ST.profile.role==='emp'?'pending_bm':'pending_hr'});
+    if(error)return toast(error.message,'bad');
+    toast('أُرسل طلب الإجازة للموافقة','ok');await loadData();
+  }catch(x){toast('تعذر إرسال الطلب','bad')}
 }
 
-/* ---------- شاشة الموافقة على الخصوصية (في أول تسجيل دخول فقط) ---------- */
-function vFirstPrivacy(){
-  return `<div class="ph"><section class="card">
-    <h1 class="pt" style="margin-bottom:4px">مرحباً ${esc(U.name)}</h1>
-    <p class="ps">هذا هو تسجيل دخولك الأول — يرجى قراءة سياسة الخصوصية ولوائح العمل والإجازات والموافقة عليها مرة واحدة فقط للمتابعة.</p>
-    ${PRIV_HTML}
-    <label style="margin:14px 0;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--ink);font-weight:600"><input type="checkbox" id="fpCheck"><span>قرأت جميع بنود سياسة الخصوصية ولوائح العمل والإجازات وشرط تشغيل الـ GPS وأوافق عليها</span></label>
-    <button type="button" class="btn wide" onclick="confirmFirstPrivacy()">أوافق والمتابعة إلى النظام</button>
-  </section></div>`;
+async function submitCorrection(){
+  const td=localISO(new Date()),d=$('#fd').value,ci=$('#fi').value,co=$('#fo').value,reason=($('#fw').value||'').trim();
+  if(d<td)return toast('التصحيح متاح لنفس اليوم فقط ولا يمكن تصحيح الأيام السابقة','bad');
+  if(!ci||!reason)return toast('أدخل الوقت والسبب','bad');
+  try{
+    const {error}=await sb.from('correction_requests').insert({tenant_id:ST.profile.tenant_id,employee_id:ST.profile.id,req_kind:'fix',work_date:d,from_time:ci,to_time:co||null,reason});
+    if(error)return toast(error.message,'bad');
+    toast('أُرسل طلب التصحيح','ok');await loadData();
+  }catch(x){toast('تعذر إرسال الطلب','bad')}
 }
 
-/* ---------- الشاشات ---------- */
+async function saveBranding(){
+  if(ST.profile.role!=='admin')return;
+  const name=($('#brName').value||'').trim(),subtitle=($('#brSub').value||'').trim();
+  if(!name)return toast('اسم الشركة مطلوب','bad');
+  try{
+    const {error}=await sb.from('tenants').update({name,subtitle}).eq('id',ST.profile.tenant_id);
+    if(error)return toast(error.message,'bad');
+    toast('تم حفظ اسم الشركة سحابياً لجميع الأجهزة','ok');await loadData();
+  }catch(x){toast('تعذر الحفظ','bad')}
+}
+
+function navTo(v){ST.view=v;ST.nav=false;render()}
+
 function vAtt(){
-  const e=U,rc=recOf(e.id,today()),onLv=leaveOn(e.id,today()),offDay=isOff(today()),hol=holOf(today()),ext=extOn(e),b=brOf(e);
-  const eIn=rc?rc.in:null,eOut=rc?rc.out:null,al=allowed(),ok=!al,op=!!eIn&&!eOut,fin=!!eIn&&!!eOut,inc=fin&&rc.early>0;
-  const sc=rc?rc.sch:schOf(e),m=stats(e,toD(today()).getUTCDate()-1);
-  const gpsOn=activeGpsOn(),dist=activeDist(),inR=gpsOn&&dist<=b.r,net=S.simMode?S.net==='branch':true;
-  const a=eIn?toMin(eIn):0,z=eOut?toMin(eOut):toMin(nowT()),canBtn=!fin&&!(onLv&&!rc)&&(ok||(op&&!SEC.outCheck));
-  const tl=eIn?`<div class="tl"><i style="left:${a/14.4}%;width:${Math.max(.8,(Math.max(z,a)-a)/14.4)}%"></i></div>`:'<div class="tl"></div>';
-  const dayNote=onLv&&!rc?'<p class="note">أنت في إجازة معتمدة اليوم، والتسجيل متوقف.</p>':offDay?`<p class="note">اليوم ${hol?esc(hol.name):'عطلة أسبوعية'}. أي حضور يُسجَّل عملاً في يوم عطلة.</p>`:'';
-  const periodTitle=inc?'فترة عمل غير مكتملة':fin?'فترة عمل مكتملة':op?'تم تسجيل الحضور (جارية)':'لم تُسجَّل بعد';
-  const periodColor=inc?'var(--bd)':fin||op?'var(--okink)':'var(--mu)';
-  const gpsLabel=ext?'مهمة خارجية':S.simMode?dist+' م (محاكاة)':G.loading?'جارٍ التقاط إشارة GPS...':!G.ok?'الموقع مغلق / غير مرتبط':dist+' م (دقة ±'+G.acc+' م)';
+  const b=myBranch(),td=localISO(new Date()),rc=ST.att.find(r=>r.employee_id===ST.profile.id&&r.work_date===td);
+  const op=!!rc&&!rc.check_out,fin=!!rc&&!!rc.check_out,inc=fin&&rc.early_min>0;
+  const inR=ST.gps.ok&&b&&ST.gps.dist<=b.radius_m;
   return `<div class="ph">
-    <section class="card pc"><div class="avl">${av(e)}</div><b style="font-size:20px">${esc(e.name)}</b><div class="mu sm">${empCode(e.id)} • ${brn(e.br)}</div><div class="mu sm">${dl(toD(today()))}${S.simMode?' (وضع محاكاة)':''}</div></section>
-    <p class="c" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${can('leave.self')?`<button class="btn ac" onclick="openModal('reqModal')">${ic('plus',19)} إضافة طلب</button>`:''}${!S.simMode?`<button class="btn sec" onclick="refreshGps(false)">${ic('brs',18)} تحديث موقعي (GPS)</button>`:''}</p>
-    ${dayNote}
-    ${missed(e.id).slice(0,2).map(r=>`<p class="note warn-box">لم تسجل انصرافك يوم ${r.date}. ${can('att.fix_past')?`<button class="btn sm" onclick="goFix('${r.date}')">طلب تصحيح</button>`:'<b>(انتهى اليوم ولا يمكن التصحيح)</b>'}</p>`).join('')}
+    <section class="card c"><b>${esc(ST.profile.full_name)}</b><div class="mu sm">${esc(ST.profile.emp_code||'')} • ${b?esc(b.name):'—'} • ${td}</div></section>
+    <p class="c" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ac" onclick="openModal('reqModal')">+ إضافة طلب</button><button class="btn sec" onclick="refreshGps(false)">تحديث موقعي (GPS)</button></p>
     <div class="tiles">
-      <div class="tile ${ext||inR?'ok':'bad'}">${ic(ext||inR?'brs':'gpsoff',32)}<div class="sm" style="font-weight:600">نطاق الـ GPS</div><div class="sm mu">${gpsLabel}</div></div>
-      <div class="tile ${ext||net?'ok':'bad'}">${ic(ext||net?'wifi':'wifioff',32)}<div class="sm" style="font-weight:600">حالة الشبكة</div><div class="sm mu">${ext?'غير مطلوبة':net?'متصل':'غير متصل'}</div></div>
+      <div class="tile ${inR?'ok':'bad'}"><b>نطاق الـ GPS</b><div class="sm mu">${ST.gps.loading?'جارٍ التحديد...':!ST.gps.ok?'الموقع متوقف / غير مصرح':ST.gps.dist+' م (الحد '+(b?b.radius_m:150)+' م)'}</div></div>
+      <div class="tile ok"><b>المزامنة السحابية</b><div class="sm mu">متصل بـ Supabase Realtime</div></div>
     </div>
-    ${ok?'':`<p class="warn">${esc(al)}</p>`}
-    <button class="pill" ${canBtn?'':'disabled'} onclick="${op?'checkOut()':'checkIn()'}">${ic('att',24)} ${inc?'انصراف مبكر (فترة غير مكتملة)':fin?'اكتمل دوام اليوم':op?'تسجيل انصراف':'تسجيل حضور'}</button>
-    <h3 class="h3">حالة الفترة اليومية</h3>
-    <div class="card per"><span class="tag ${inc?'inc':''}">فترة 1</span><div style="flex:1"><b style="color:${periodColor}">${periodTitle}</b><div class="mu sm">${eIn?'بصمة الحضور: '+eIn:'الدوام المقرر: '+sc.start+' إلى '+sc.end}</div>${inc?`<div class="sm" style="color:var(--bd);font-weight:600;margin-top:4px">ملاحظة: انصراف قبل نهاية الدوام بـ ${fmtEarlyAr(rc.early)}</div>`:''}</div><span style="color:${inc?'var(--bd)':'var(--okink)'}">${inc?ic('warn',26):eIn?ic('chk',26):''}</span></div>
-    <h3 class="h3">شريط الحضور لليوم</h3><div class="card">${tl}<div class="tlx"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div>
-    <h3 class="h3">إحصائيات الشهر الحالي</h3><div class="kpis" style="grid-template-columns:repeat(3,1fr)">${kp(m.abs,'غياب','bd')}${kp(m.lv,'إجازات','ok')}${kp(m.pres,'أيام الدوام','br')}</div>
-    <div class="card per">${ic('lv',22)}<b>رصيد الإجازات السنوية</b><span style="margin-inline-start:auto"><b style="font-size:20px">${e.bal['سنوية']}</b> <span class="mu sm">يوم</span></span></div>
-    <h3 class="h3">سجل فترات اليوم</h3>
-    <div class="card per"><span class="num ${inc?'inc':''}">1</span><div style="flex:1"><b style="color:${inc?'var(--bd)':'inherit'}">${inc?'فترة عمل غير مكتملة':fin?'فترة عمل مكتملة':op?'فترة عمل جارية':'لم تبدأ الفترة'}</b><div class="mu sm">حضور: ${eIn||'—'} | انصراف: ${eOut||'—'}${fin?' | مدة العمل: '+fmtH(Math.max(0,toMin(eOut)-toMin(eIn)))+' من أصل '+fmtH(toMin(sc.end)-toMin(sc.start)):''}${rc&&rc.ot?' | إضافي '+fmtH(rc.ot):''}</div>${inc?`<div class="sm" style="color:var(--bd);font-weight:600;margin-top:4px">تم الانصراف قبل إكمال الدوام بـ ${fmtEarlyAr(rc.early)} (نقص ${rc.early} دقيقة)</div>`:''}</div></div>
-  </div>`;
-}
-
-function vRep(){
-  const s=stats(U,S.f==='week'?7:30),rate=s.n?Math.round((s.pres-s.late)/s.n*100)+'%':'—';
-  const bars=s.h.slice().reverse().map(x=>`<div class="bar ${x.st==='absent'?'ab':''}" title="${dl(x.d)}"><i style="${x.st==='absent'?'':'height:'+Math.min(100,x.m*2)+'%'}"></i><span>${x.d.getUTCDate()}</span></div>`).join('');
-  const rows=s.h.map(x=>`<tr><td>${dl(x.d)}</td><td>${x.i}</td><td>${x.o}</td><td class="wr">${x.st==='absent'?bdg('غياب','bad'):x.st==='leave'?bdg('إجازة','br'):x.st==='late'?bdg('تأخير '+x.m+' د','late'):bdg('حضور','ok')}${x.early?' '+bdg('فترة غير مكتملة — قبل الدوام بـ '+fmtEarlyAr(x.early),'bad'):''}${x.man?' '+bdg('مصحح يدوياً','br'):''}</td><td>${x.ot?fmtH(x.ot):'—'}</td></tr>`).join('')||'<tr><td colspan="5" class="mu">لا توجد سجلات في هذه الفترة.</td></tr>';
-  const tab=tabOf('rep','sum');
-  return pg('تقاريري','إحصائيات حضورك وتأخرك (متاح للطباعة بصيغة PDF فقط)',
-    renderTabs('rep',[['sum','الملخص والرسم البياني'],['det','سجل الأيام المفصّل']],tab)+
-    chips()+`<p><button class="btn sm" onclick="myPDF()">طباعة / حفظ التقرير بصيغة PDF</button></p>`+
-    (tab==='sum'?`<div class="kpis">${kp(s.pres,'أيام حضور','ok')}${kp(s.abs,'أيام غياب','bd')}${kp(s.late,'مرات تأخير','lt')}${kp(s.min,'دقيقة تأخير','br')}${kp(fmtH(s.ot),'ساعات إضافية','br')}${kp(s.early,'فترات غير مكتملة','lt')}${kp(rate,'نسبة الالتزام','ok')}</div>
-    <section class="card"><h2>دقائق التأخير يومياً</h2><div class="bars">${bars}</div><p class="mu sm" style="margin-bottom:0">العمود الأحمر الباهت يعني يوم غياب. أيام العطل لا تُحتسب.</p></section>`
-    :`<section class="card"><h2>التفاصيل اليومية</h2><div class="tw"><table><tr><th>اليوم</th><th>الحضور</th><th>الانصراف</th><th>الحالة والملاحظات</th><th>الإضافي</th></tr>${rows}</table></div></section>`));
-}
-
-function vLv(){
-  LV.forEach(l=>{if(l.emp===U.id)l.seen=true});
-  const mine=LV.filter(l=>l.emp===U.id).map(l=>{const x=lst(l),pen=l.st==='pending_bm'||l.st==='pending_hr';return `<tr><td>${l.type}</td><td>${l.from} إلى ${l.to}</td><td>${l.days}</td><td class="wr">${bdg(x[0],x[1])}${l.rej?`<div class="mu sm">السبب: ${esc(l.rej.why)}</div>`:''}${l.cut?`<div class="mu sm">سبب الإلغاء: ${esc(l.cut.why)}</div>`:''}${attBtn(l)}</td><td>${pen?`<button class="btn sm sec" onclick="cancelLeave(${l.id})">إلغاء</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="5" class="mu">لا توجد طلبات بعد.</td></tr>';
-  const first=U.role==='emp'&&hasMgr(U)?'مدير الفرع ثم الموارد البشرية':'الموارد البشرية';
-  const tab=tabOf('lv','new');
-  return pg('إجازاتي','مسار الموافقة: '+first,
-    renderTabs('lv',[['new','تقديم طلب إجازة'],['bal','أرصدتي'],['list','سجل طلباتي']],tab)+
-    (tab==='new'?`<section class="card"><h2>طلب إجازة جديد</h2><p class="mu sm" style="margin-top:0">العطل الأسبوعية والرسمية لا تُحتسب من الرصيد.</p><label for="lt">نوع الإجازة</label><select id="lt">${LTYPES.map(k=>`<option>${k}</option>`).join('')}</select><div class="g2"><div><label for="lf">من</label><input type="date" id="lf" value="${addDays(today(),1)}"></div><div><label for="lto">إلى</label><input type="date" id="lto" value="${addDays(today(),3)}"></div></div><label for="latt">تقرير طبي (للمرضية، PDF أو صورة حتى 300 ك.ب)${POL.sickDocDays?'، إلزامي من '+POL.sickDocDays+' أيام':'، اختياري'}</label><input type="file" id="latt" accept="application/pdf,image/jpeg,image/png"><label for="lr">السبب (إلزامي)</label><textarea id="lr" rows="3" placeholder="اكتب سبب الإجازة"></textarea><p style="margin-bottom:0"><button class="btn" onclick="reqLeave()">إرسال الطلب</button></p></section>`
-    :tab==='bal'?`<section class="card"><h2>أرصدة إجازاتي</h2><div class="kpis">${kp(U.bal['سنوية'],'سنوية','br')}${kp(U.bal['مرضية'],'مرضية','br')}${kp(U.bal['طارئة'],'طارئة','br')}</div><p class="sm" style="margin-bottom:0">المتاح للطلب بعد خصم المعلّق: ${LTYPES.slice(0,3).map(k=>k+' '+avail(U,k)).join('، ')}</p></section>`
-    :`<section class="card"><h2>سجل طلباتي</h2><div class="tw"><table><tr><th>النوع</th><th>الفترة</th><th>الأيام</th><th>الحالة</th><th></th></tr>${mine}</table></div></section>`));
-}
-
-const pwForm=f=>`${f?'':'<label for="pw0">كلمة المرور الحالية</label><input id="pw0" type="password" autocomplete="current-password">'}<label for="pw1">كلمة المرور الجديدة</label><input id="pw1" type="password" autocomplete="new-password"><label for="pw2">تأكيد كلمة المرور</label><input id="pw2" type="password" autocomplete="new-password"><p class="mu sm">لا تقل عن ${SEC.minPw} أحرف وتحتوي حروفاً إنجليزية وأرقاماً.</p><button class="btn" onclick="chPw(${f})">حفظ</button>`;
-function vPwd(){return pg('تغيير كلمة المرور','لأمان حسابك، غيّر كلمة المرور المؤقتة قبل المتابعة','<section class="card">'+pwForm(1)+'</section>')}
-function vProf(){
-  const sc=schOf(U),rows=FIELDS.map(f=>[f[1],esc(U[f[0]]||'—')]).concat([['الفرع',brn(U.br)],['الدوام',sc.start+' إلى '+sc.end+'، سماح '+sc.grace+' دقيقة'+(U.sch?' (دوام خاص)':'')],['نوع الحساب',ROLES[U.role]],['اسم المستخدم',U.user],['الرقم الوظيفي',empCode(U.id)]]);
-  const tab=tabOf('prof','info');
-  return pg('الملف الشخصي','بيانات حسابك وخصوصيتك وصلاحياتك',
-    renderTabs('prof',[['info','البيانات الأساسية'],['priv','الخصوصية والصلاحيات'],['pw','كلمة المرور']],tab)+
-    (tab==='info'?`<section class="card"><div style="display:flex;gap:12px;align-items:center"><div class="avl" style="margin:0;width:72px;height:72px">${av(U)}</div><div style="flex:1"><b style="font-size:18px">${esc(U.name)}</b><div class="mu sm">${esc(U.title)} • ${empCode(U.id)}</div><input type="file" accept="image/*" id="ph${U.id}" onchange="pickPhoto(${U.id})" style="margin-top:6px"></div></div></section><section class="card"><div class="tw"><table>${rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table></div></section>`
-    :tab==='priv'?`<section class="card"><h2>الخصوصية وحماية البيانات</h2><p class="sm mu" style="margin-top:0">تمت موافقتك المسبقة على سياسة الخصوصية ولوائح العمل في أول تسجيل دخول.</p><button class="btn sm sec" onclick="openModal('privModal')">قراءة سياسة الخصوصية الكاملة</button></section><section class="card"><h2>صلاحياتي الحالية</h2><div style="display:flex;flex-wrap:wrap;gap:6px">${(RP[U.role]||[]).map(p=>bdg(P[p],'br')).join('')}</div></section>`
-    :`<section class="card"><h2>تغيير كلمة المرور</h2>${pwForm(0)}</section>`));
-}
-
-function vDash(){
-  const all=can('team.all'),rp=any(['report.branch','report.all']),ex=can('ext.grant'),n=S.f==='week'?7:30,l=scope(),c=k=>l.filter(e=>dayState(e)===k).length;
-  const rows=l.map(e=>{
-    const s=stats(e,n),r=recOf(e.id,today()),act=e.ext&&e.ext.to>=today();
-    return `<tr><td><b>${esc(e.name)}</b><div class="mu sm">${empCode(e.id)}</div></td>${all?`<td>${brn(e.br)}</td>`:''}<td>${r?r.in:'—'}${r&&r.gps?`<div class="mu sm">GPS: ${r.gps.dist} م</div>`:''}</td><td>${r&&r.out?r.out:'—'}</td><td class="wr">${badge(e)}${r&&r.early>0?`<div class="sm" style="color:var(--bd)">انصراف قبل الدوام بـ ${fmtEarlyAr(r.early)}</div>`:''}</td>${rp?`<td>${s.abs}</td><td>${s.late}</td><td>${s.min}</td><td>${fmtH(s.ot)}</td>`:''}${can('report.emp_pdf')?`<td><button class="btn sm sec" onclick="openEmpDetailReport(${e.id})">تقرير مفصّل</button></td>`:''}${ex?`<td>${act?`<span class="sm mu">حتى ${e.ext.to}</span> <button class="btn sm" onclick="tglExt(${e.id})">سحب</button>`:`<input type="date" id="ex${e.id}" value="${today()}" min="${today()}" aria-label="تنتهي المهمة"> <button class="btn sm sec" onclick="tglExt(${e.id})">منح مهمة خارجية</button>`}</td>`:''}</tr>`;
-  }).join('');
-  const title=U.role==='gm'?'لوحة الإدارة العامة':all?'لوحة الشركة':'لوحة '+brn(U.br);
-  const sub=U.role==='gm'?'متابعة شاملة للحضور والانصراف والتقارير وإشعارات الفروع':all?'حضور اليوم '+dl(toD(today())):'حضور موظفي فرعك فقط — '+dl(toD(today()));
-  const setupHint=EM.length===1&&U.role==='admin'?'<p class="note ok-box"><b>النظام مهيأ ببيانات نظيفة:</b> ابدأ بضبط «هوية الشركة والشعار»، وتحديد إحداثيات GPS للفروع من «الفروع والنقل الإداري»، وتفعيل «المزامنة السحابية» من قسم «البيانات»، ثم أضف الموظفين الفعليين.</p>':'';
-  return pg(title,sub,
-    setupHint+(all?'':'<p class="note">صلاحية مدير الفرع محدودة بمتابعة حضور موظفي فرعه، تقارير الفرع، والموافقة الأولى على الإجازات.</p>')+
-    `<div class="kpis">${kp(c('present'),'حاضرون','ok')}${kp(c('late'),'متأخرون','lt')}${kp(c('leave'),'في إجازة','br')}${isOff(today())?kp(c('off'),'في عطلة','br'):kp(c(null),'لم يسجلوا بعد','bd')}</div>
-    <div class="chips">${all?brSel():''}</div>${rp?chips()+'<p><button class="btn sm sec" onclick="teamCSV()">تصدير تقرير الفريق CSV</button></p>':''}
-    <section class="card"><h2>حضور وانصراف اليوم${rp?' وإحصائيات '+(S.f==='week'?'الأسبوع':'الشهر'):''}</h2><div class="tw"><table><tr><th>الموظف</th>${all?'<th>الفرع</th>':''}<th>الحضور وGPS</th><th>الانصراف</th><th>الحالة</th>${rp?'<th>غياب</th><th>تأخير</th><th>دقائق التأخير</th><th>إضافي</th>':''}${can('report.emp_pdf')?'<th>التقرير</th>':''}${ex?'<th>المهمة الخارجية</th>':''}</tr>${rows||'<tr><td colspan="9" class="mu">لا يوجد موظفون مضافون بعد.</td></tr>'}</table></div></section>`);
-}
-
-function vAppr(){
-  const p=pendingFor(),rqs=pendingReqs(),canAct=any(['leave.l1','leave.l2']);
-  const tabs=[];
-  if(canAct)tabs.push(['lv','طلبات الإجازة المعلّقة',p.length||0]);
-  if(canAct||can('att.edit'))tabs.push(['rq','التصحيح والاستئذان',rqs.length||0]);
-  if(can('leave.audit'))tabs.push(['log','سجل موافقات الإجازات',0]);
-  if(can('leave.l2')||BR.some(canDeleg))tabs.push(['extra','إلغاء إجازة والمدير البديل',0]);
-  const tab=tabs.some(x=>x[0]===S.tabs.appr)?S.tabs.appr:(tabs[0]?tabs[0][0]:'log');
-  const rows=p.map(l=>`<tr><td>${esc(emp(l.emp).name)}</td><td>${l.type}</td><td>${l.from} إلى ${l.to} (${l.days})</td><td class="wr">${esc(l.reason)}${attBtn(l)}${l.st==='pending_hr'?`<div class="mu sm">${l.by1?'وافق أولاً: '+esc(l.by1):'لا توجد موافقة أولى'}</div>`:''}</td><td><input id="rj${l.id}" placeholder="سبب الرفض إن رفضت"></td><td><button class="btn sm" onclick="decide(${l.id},true)">موافقة</button> <button class="btn sm sec" onclick="decide(${l.id},false)">رفض</button></td></tr>`).join('')||'<tr><td colspan="6" class="mu">لا توجد طلبات بانتظارك.</td></tr>';
-  const auditRows=LV.map(l=>{const x=lst(l),e=emp(l.emp);if(!e)return'';return `<tr><td>${esc(e.name)}<div class="mu sm">${brn(e.br)}</div></td><td>${l.type}</td><td>${l.from} إلى ${l.to} (${l.days})</td><td>${l.by1?esc(l.by1):'—'}</td><td>${l.by2?esc(l.by2):l.rej?'رفض: '+esc(l.rej.by):'—'}</td><td class="wr">${bdg(x[0],x[1])}${l.rej?'<div class="mu sm">'+esc(l.rej.why)+'</div>':''}</td></tr>`}).join('');
-  return pg('الموافقات وسجل الإجازات','إدارة الموافقات ومتابعة من قام بالموافقة في أبواب منظمة',
-    renderTabs('appr',tabs,tab)+
-    (tab==='lv'?`<section class="card"><h2>طلبات الإجازة المعلّقة</h2><div class="tw"><table><tr><th>الموظف</th><th>النوع</th><th>الفترة</th><th>السبب</th><th>سبب الرفض</th><th>القرار</th></tr>${rows}</table></div></section>`
-    :tab==='rq'?reqCard()
-    :tab==='log'?`<section class="card"><h2>سجل موافقات الإجازات (من قام بالموافقة)</h2><div class="tw"><table><tr><th>الموظف</th><th>النوع</th><th>الفترة</th><th>الموافقة الأولى</th><th>الموافقة النهائية / الرفض</th><th>الحالة</th></tr>${auditRows||'<tr><td colspan="6" class="mu">لا توجد إجازات مسجلة.</td></tr>'}</table></div></section>`
-    :revokeCard()+delegCard()));
-}
-
-function vDet(e){
-  const m=can('emp.manage'),bm=can('bal.manage'),full=m||can('emp.view'),fs=FIELDS.filter(f=>full||!f[3]),t=S.tmp&&S.tmp.id===e.id?S.tmp.pw:'';
-  const row=f=>`<tr><th>${f[1]}</th><td>${m?`<input type="${f[2]||'text'}" value="${esc(e[f[0]]||'')}" onchange="setF(${e.id},'${f[0]}',this.value)">`:esc(e[f[0]]||'—')}</td></tr>`;
-  const bal=full?`<h2 style="margin-top:16px">أرصدة الإجازات (أيام)</h2><div class="g3">${Object.keys(e.bal).map(k=>`<div><label>${k}</label>${bm?`<input type="number" min="0" value="${e.bal[k]}" onchange="setBal(${e.id},'${k}',this.value)">`:`<b>${e.bal[k]}</b>`}</div>`).join('')}</div>`:'';
-  const fix=can('att.edit')&&e.id!==U.id?`<h2 style="margin-top:16px">تصحيح حضور</h2><div class="g3"><div><label for="fxd">التاريخ</label><input type="date" id="fxd" value="${today()}" max="${today()}"></div><div><label for="fxi">الحضور</label><input type="time" id="fxi"></div><div><label for="fxo">الانصراف</label><input type="time" id="fxo"></div></div><label for="fxw">سبب التصحيح (إلزامي)</label><input id="fxw"><p><button class="btn sm" onclick="fixAtt(${e.id})">حفظ التصحيح</button></p>`:'';
-  const trs=(e.transfers||[]).length?`<h2 style="margin-top:16px">سجل النقل الإداري</h2><ul class="sl sm">${e.transfers.map(x=>`<li>${x.date}: من ${x.from} إلى ${x.to} — <b>القرار الإداري:</b> ${esc(x.decision)} (بواسطة ${esc(x.by)})</li>`).join('')}</ul>`:'';
-  const idn=m?`<div class="g2"><div><label>الاسم</label><input value="${esc(e.name)}" onchange="setName(${e.id},this.value)"></div><div><label>الرقم الوظيفي</label><input value="${empCode(e.id)}" disabled></div></div>`:'';
-  const act=m?`<h2 style="margin-top:16px">إدارة الحساب</h2><label>نوع الحساب</label><select onchange="setRole(${e.id},this.value)">${Object.keys(ROLES).map(k=>`<option value="${k}" ${e.role===k?'selected':''}>${ROLES[k]}</option>`).join('')}</select><p style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm sec" onclick="empAct(${e.id},'dev')">إعادة تعيين الجهاز</button><button class="btn sm sec" onclick="empAct(${e.id},'pw')">كلمة مرور مؤقتة</button>${e.locked?`<button class="btn sm" onclick="empAct(${e.id},'unlock')">فك القفل</button>`:''}<button class="btn sm sec" onclick="empAct(${e.id},'on')">${e.on?'تعطيل الحساب':'تفعيل الحساب'}</button></p>`:'';
-  return `<section class="card">
-    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div class="avl" style="margin:0;width:68px;height:68px">${av(e)}</div><div style="flex:1"><b style="font-size:18px">${esc(e.name)}</b><div class="mu sm">${empCode(e.id)} • ${brn(e.br)} • ${ROLES[e.role]}</div></div>${can('report.emp_pdf')?`<button class="btn sm ac" onclick="openEmpDetailReport(${e.id})">التقرير الإحصائي المفصّل</button>`:''}<button class="btn sm sec" onclick="S.det=0;S.tmp=null;render()">إغلاق</button></div>
-    ${m?`<label>صورة الموظف</label><input type="file" accept="image/*" id="ph${e.id}" onchange="pickPhoto(${e.id})">`:''}
-    ${t?`<p class="note" style="margin-top:12px">كلمة المرور المؤقتة: <b dir="ltr">${t}</b></p>`:''}
-    ${idn}<div class="tw"><table>${fs.map(row).join('')}</table></div>${bal}${trs}${fix}${act}
-  </section>`;
-}
-
-function vEmps(){
-  const m=can('emp.manage'),full=m||can('emp.view');
-  const pool=EM.filter(e=>full?(!S.br||e.br===S.br):e.br===U.br);
-  const matched=S.empQ.trim()?pool.filter(e=>matchEmp(e,S.empQ)):[];
-  const d=pool.find(e=>e.id===S.det);
-  const tabs=[['search','البحث عن موظف']];
-  if(m){tabs.push(['add','إضافة موظف جديد']);tabs.push(['imp','استيراد من Excel'])}
-  const tab=tabs.some(x=>x[0]===S.tabs.emps)?S.tabs.emps:'search';
-  const rows=matched.map(e=>`<tr><td><div style="display:flex;gap:8px;align-items:center">${avs(e)}<div><b>${esc(e.name)}</b><div class="mu sm">${empCode(e.id)} • ${esc(e.phone||'—')}</div></div></div></td><td>${brn(e.br)}</td><td>${esc(e.title)}</td><td>${e.locked?bdg('مقفل','bad'):e.on?badge(e):bdg('معطّل','bad')}</td><td><button class="btn sm sec" onclick="S.det=${e.id};render()">تفاصيل</button>${can('report.emp_pdf')?` <button class="btn sm ac" onclick="openEmpDetailReport(${e.id})">تقرير مفصّل</button>`:''}</td></tr>`).join('');
-  return pg(full?'الموظفون':'موظفو '+brn(U.br),'البحث بالاسم أو رقم الجوال أو الرقم الوظيفي (إجمالي النطاق: '+pool.length+')',
-    (tabs.length>1?renderTabs('emps',tabs,tab):'')+
-    (tab==='search'?(d?vDet(d):'')+`<section class="card"><h2>البحث عن موظف</h2><div class="search-bar"><input id="empSearch" placeholder="ابحث بالاسم، رقم الجوال، أو الرقم الوظيفي (مثل E-0001)..." value="${esc(S.empQ)}" oninput="S.empQ=this.value;updateEmpSearch()">${full?brSel():''}</div><div id="empRes">${!S.empQ.trim()?'<p class="mu sm" style="margin:0">اكتب في صندوق البحث أعلاه لإظهار الموظفين المطابقين فقط.</p>':matched.length?`<div class="tw"><table><tr><th>الموظف</th><th>الفرع</th><th>المسمى</th><th>الحالة</th><th>إجراء</th></tr>${rows}</table></div>`:'<p class="mu sm" style="margin:0">لا توجد نتائج مطابقة للبحث.</p>'}</div></section>`
-    :tab==='add'?`<section class="card"><h2>إضافة موظف جديد</h2><div class="g2"><div><label for="an">الاسم الكامل</label><input id="an"><label for="au">اسم المستخدم (إنجليزي)</label><input id="au" dir="ltr"><label for="ap">كلمة مرور مؤقتة</label><input id="ap" dir="ltr" value="Welcome2026"></div><div><label for="ab">الفرع</label><select id="ab">${BR.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('')}</select><label for="ar">نوع الحساب</label><select id="ar">${Object.keys(ROLES).map(k=>`<option value="${k}">${ROLES[k]}</option>`).join('')}</select><label for="at">المسمى الوظيفي</label><input id="at"><label for="aph">الجوال</label><input id="aph" dir="ltr"></div></div><p style="margin-bottom:0"><button class="btn" onclick="addEmp()">إضافة الموظف</button></p></section>`
-    :impCard()));
-}
-function updateEmpSearch(){
-  const m=can('emp.manage'),full=m||can('emp.view');
-  const pool=EM.filter(e=>full?(!S.br||e.br===S.br):e.br===U.br);
-  const matched=S.empQ.trim()?pool.filter(e=>matchEmp(e,S.empQ)):[];
-  const el=$('#empRes');if(!el)return;
-  if(!S.empQ.trim()){el.innerHTML='<p class="mu sm" style="margin:0">اكتب في صندوق البحث أعلاه لإظهار الموظفين المطابقين فقط.</p>';return}
-  if(!matched.length){el.innerHTML='<p class="mu sm" style="margin:0">لا توجد نتائج مطابقة للبحث.</p>';return}
-  el.innerHTML=`<div class="tw"><table><tr><th>الموظف</th><th>الفرع</th><th>المسمى</th><th>الحالة</th><th>إجراء</th></tr>${matched.map(e=>`<tr><td><div style="display:flex;gap:8px;align-items:center">${avs(e)}<div><b>${esc(e.name)}</b><div class="mu sm">${empCode(e.id)} • ${esc(e.phone||'—')}</div></div></div></td><td>${brn(e.br)}</td><td>${esc(e.title)}</td><td>${e.locked?bdg('مقفل','bad'):e.on?badge(e):bdg('معطّل','bad')}</td><td><button class="btn sm sec" onclick="S.det=${e.id};render()">تفاصيل</button>${can('report.emp_pdf')?` <button class="btn sm ac" onclick="openEmpDetailReport(${e.id})">تقرير مفصّل</button>`:''}</td></tr>`).join('')}</table></div>`;
-}
-
-function vBrs(){
-  const tabs=[];
-  if(can('br.manage')){tabs.push(['list','الفروع الحالية وإحداثيات GPS']);tabs.push(['add','إضافة فرع جديد'])}
-  if(can('emp.transfer'))tabs.push(['tr','نقل موظف بقرار إداري']);
-  const tab=tabs.some(x=>x[0]===S.tabs.brs)?S.tabs.brs:(tabs[0]?tabs[0][0]:'list');
-  const rows=BR.map(b=>`<tr><td><input aria-label="اسم الفرع" value="${esc(b.name)}" onchange="setBr(${b.id},'name',this.value)"></td><td><input type="number" step="0.000001" value="${b.lat}" onchange="setBr(${b.id},'lat',this.value)"></td><td><input type="number" step="0.000001" value="${b.lng}" onchange="setBr(${b.id},'lng',this.value)"></td><td><input type="number" value="${b.r}" onchange="setBr(${b.id},'r',this.value)"></td><td><input dir="ltr" value="${esc(b.net)}" onchange="setBr(${b.id},'net',this.value)"></td><td>${FRAMED?'':`<button class="btn sm ac" onclick="geo(${b.id})">التقاط موقعي الحالي (GPS)</button> `}<button class="btn sm sec" onclick="delBr(${b.id})">حذف</button></td></tr>`).join('');
-  return pg('الفروع والنقل الإداري','تحديد إحداثيات GPS الدقيقة للفروع ونقل الموظفين بحسب القرار الإداري',
-    renderTabs('brs',tabs,tab)+
-    (tab==='tr'?`<section class="card"><h2>نقل موظف بين الفروع (بقرار إداري)</h2><div class="g3"><div><label for="trEmp">الموظف</label><select id="trEmp">${EM.filter(e=>e.on).map(e=>`<option value="${e.id}">${esc(e.name)} (${brn(e.br)})</option>`).join('')}</select></div><div><label for="trBr">الفرع الجديد</label><select id="trBr">${BR.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('')}</select></div><div><label for="trDec">رقم / نص القرار الإداري (إلزامي)</label><input id="trDec" placeholder="مثال: قرار إداري رقم 1448/42"></div></div><p style="margin-bottom:0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="transferEmp()">تنفيذ النقل وتوثيق القرار</button>${can('emp.manage')?`<button class="btn sec" onclick="S.tabs.emps='add';navTo('emps')">إضافة موظف جديد</button>`:''}</p></section>`
-    :tab==='add'?`<section class="card"><h2>إضافة فرع جديد</h2><div class="g2"><div><label for="bn">اسم الفرع</label><input id="bn"><label for="bla">خط العرض (Latitude)</label><input id="bla" type="number" step="0.000001" value="15.3694"><label for="blo">خط الطول (Longitude)</label><input id="blo" type="number" step="0.000001" value="44.1910"></div><div><label for="brr">نصف القطر المسموح للـ GPS (متر)</label><input id="brr" type="number" value="150"><label for="bnet">نطاق الشبكة</label><input id="bnet" dir="ltr" value="192.168.1.0/24"><p style="margin-bottom:0"><button class="btn" onclick="addBr()">إضافة الفرع</button></p></div></div></section>`
-    :`<section class="card"><h2>الفروع الحالية</h2><p class="mu sm" style="margin-top:0">اضغط «التقاط موقعي الحالي (GPS)» أثناء تواجدك داخل الفرع لتثبيت إحداثياته بدقة.</p><div class="tw"><table><tr><th>الفرع</th><th>خط العرض</th><th>خط الطول</th><th>نصف القطر (م)</th><th>نطاق الشبكة</th><th>الإحداثيات</th></tr>${rows}</table></div></section>`));
-}
-
-function vSch(){
-  const tabs=[];
-  if(can('sch.manage')){tabs.push(['br','دوام الفروع']);tabs.push(['emp','دوام خاص بموظف']);tabs.push(['ot','الساعات الإضافية'])}
-  if(can('hol.manage'))tabs.push(['hol','العطل الرسمية والأسبوعية (HR)']);
-  const tab=tabs.some(x=>x[0]===S.tabs.sch)?S.tabs.sch:(tabs[0]?tabs[0][0]:'br');
-  const selBr=BR.find(b=>b.id===S.schBr)||BR[0];
-  const hrs=((toMin(selBr.end)-toMin(selBr.start))/60).toFixed(1).replace('.0','');
-  const empMatched=S.schQ.trim()?EM.filter(e=>e.on&&matchEmp(e,S.schQ)):[];
-  return pg('أوقات الدوام','تحديد دوام الفروع والدوام الخاص في تبويبات منظمة',
-    renderTabs('sch',tabs,tab)+
-    (tab==='br'?`<section class="card"><h2>دوام الفروع</h2><label for="schBrSel">اختر الفرع لتعديل دوامه</label><select id="schBrSel" style="max-width:300px;margin-bottom:12px" onchange="S.schBr=+this.value;render()">${BR.map(b=>`<option value="${b.id}" ${b.id===selBr.id?'selected':''}>${esc(b.name)}</option>`).join('')}</select><div class="g3"><div><label>بداية الدوام</label><input type="time" value="${selBr.start}" onchange="setSch(${selBr.id},'start',this.value)"></div><div><label>نهاية الدوام</label><input type="time" value="${selBr.end}" onchange="setSch(${selBr.id},'end',this.value)"></div><div><label>فترة السماح (دقيقة)</label><input type="number" min="0" max="120" value="${selBr.grace}" onchange="setSch(${selBr.id},'grace',this.value)"></div></div><p class="mu sm" style="margin:10px 0 0">إجمالي ساعات دوام ${esc(selBr.name)}: <b>${hrs} ساعة</b>.</p></section>`
-    :tab==='emp'?`<section class="card"><h2>دوام خاص بموظف</h2><p class="mu sm" style="margin-top:0">ابحث بالاسم أو رقم الجوال أو الرقم الوظيفي لتحديد دوام خاص للموظف.</p><input id="schEmpSearch" placeholder="ابحث باسم الموظف، رقم الجوال، أو الرقم الوظيفي..." value="${esc(S.schQ)}" oninput="S.schQ=this.value;updateSchSearch()"><div id="schRes" style="margin-top:12px">${renderSchEmpRows(empMatched)}</div></section>`
-    :tab==='ot'?`<section class="card"><h2>الساعات الإضافية</h2><label for="otm">تُحتسب إضافية عند الانصراف بعد نهاية الدوام بهذه الدقائق أو أكثر</label><input id="otm" type="number" min="0" max="120" value="${W.ot}" onchange="setOt(this.value)"></section>`
-    :`<section class="card"><h2>العطلة الأسبوعية (خاص بالموارد البشرية)</h2><div class="chips">${DN.map((d,i)=>`<label style="margin:0 0 0 14px"><input type="checkbox" ${offDays(localISO(new Date())).includes(i)?'checked':''} onchange="setOff(${i},this.checked)">${d}</label>`).join('')}</div></section><section class="card"><h2>العطل الرسمية والأعياد واليوم الوطني</h2><div class="g3"><div><label for="hn">اسم العطلة</label><input id="hn" placeholder="مثال: عيد الفطر"></div><div><label for="hf">من</label><input type="date" id="hf"></div><div><label for="ht">إلى</label><input type="date" id="ht"></div></div><p><button class="btn sm" onclick="addHol()">إضافة عطلة</button></p><div class="tw"><table><tr><th>العطلة</th><th>من</th><th>إلى</th><th></th></tr>${CAL.hol.map(h=>`<tr><td>${esc(h.name)}</td><td>${h.from}</td><td>${h.to}</td><td><button class="btn sm sec" onclick="delHol(${h.id})">حذف</button></td></tr>`).join('')||'<tr><td colspan="4" class="mu">لم تُضف عطل رسمية بعد.</td></tr>'}</table></div></section>`));
-}
-function renderSchEmpRows(list){
-  if(!S.schQ.trim())return '<p class="mu sm" style="margin:0">أدخل الاسم أو الجوال أو الرقم الوظيفي في صندوق البحث أعلاه.</p>';
-  if(!list.length)return '<p class="mu sm" style="margin:0">لم يُعثر على موظف مطابق.</p>';
-  return `<div class="tw"><table><tr><th>الموظف</th><th>الفرع</th><th>النظام</th><th>البداية</th><th>النهاية</th><th>السماح</th></tr>${list.map(e=>{const s=schOf(e),c=!!e.sch,d=c?'':'disabled';return `<tr><td><b>${esc(e.name)}</b><div class="mu sm">${empCode(e.id)} • ${esc(e.phone||'—')}</div></td><td>${brn(e.br)}</td><td><select onchange="setEmpSch(${e.id},'mode',this.value)"><option value="b" ${c?'':'selected'}>تبع الفرع</option><option value="c" ${c?'selected':''}>دوام خاص</option></select></td><td><input type="time" value="${s.start}" ${d} onchange="setEmpSch(${e.id},'start',this.value)"></td><td><input type="time" value="${s.end}" ${d} onchange="setEmpSch(${e.id},'end',this.value)"></td><td><input type="number" min="0" max="120" value="${s.grace}" ${d} onchange="setEmpSch(${e.id},'grace',this.value)"></td></tr>`}).join('')}</table></div>`;
-}
-function updateSchSearch(){const el=$('#schRes');if(el)el.innerHTML=renderSchEmpRows(S.schQ.trim()?EM.filter(e=>e.on&&matchEmp(e,S.schQ)):[])}
-
-function vBrand(){
-  return pg('هوية الشركة والشعار (مدير النظام فقط)','تسمية المنشأة ورفع شعارها ليظهرا مباشرة في نافذة تسجيل الدخول',
-    `<div class="g2"><section class="card"><h2>بيانات المنشأة</h2>
-      <label for="brName">اسم الشركة / المنشأة</label><input id="brName" value="${esc(BRAND.name)}" placeholder="مثال: شركة الرواد للتجارة" onkeydown="if(event.key==='Enter')saveBrand()">
-      <label for="brSub">الوصف المختصر أسفل الاسم</label><input id="brSub" value="${esc(BRAND.sub)}" placeholder="نظام الحضور والانضباط الوظيفي" onkeydown="if(event.key==='Enter')saveBrand()">
-      <p style="margin-bottom:0"><button class="btn" onclick="saveBrand()">حفظ اسم الشركة</button></p>
+    ${!inR?`<p class="err c">${esc(ST.gps.err||'يجب التواجد داخل نطاق الفرع وتشغيل الـ GPS للتحضير')}</p>`:''}
+    <button class="pill" ${fin||!inR?'disabled':''} onclick="punch('${op?'out':'in'}')">${inc?'انصراف مبكر (فترة غير مكتملة)':fin?'اكتمل دوام اليوم':op?'تسجيل انصراف':'تسجيل حضور'}</button>
+    <section class="card" style="margin-top:14px"><h2>سجل فترة اليوم</h2>
+      <p style="margin:0"><b style="color:${inc?'var(--bd)':'var(--okink)'}">${inc?'فترة عمل غير مكتملة':fin?'فترة عمل مكتملة':op?'فترة عمل جارية':'لم تبدأ الفترة'}</b></p>
+      <p class="mu sm" style="margin:4px 0 0">الحضور: ${rc?rc.check_in:'—'} | الانصراف: ${rc&&rc.check_out?rc.check_out:'—'}${rc&&rc.gps_dist_m!=null?' | مسافة GPS: '+rc.gps_dist_m+' م':''}</p>
+      ${inc?`<p class="err" style="margin:6px 0 0">تم الانصراف قبل إكمال الدوام بـ ${fmtEarlyAr(rc.early_min)} (نقص ${rc.early_min} دقيقة)</p>`:''}
     </section>
-    <section class="card"><h2>شعار الشركة في نافذة الدخول</h2>
-      <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px"><div class="fp-logo" style="margin:0;width:68px;height:68px">${BRAND.logo?`<img src="${BRAND.logo}" alt="شعار الشركة">`:ic('att',34)}</div><div class="mu sm">${BRAND.logo?'شعار الشركة المخصص مفعّل ويظهر في شاشة الدخول.':'شعار البصمة الذكية الافتراضي مفعّل.'}</div></div>
-      <label for="brLogoFile">رفع شعار الشركة (PNG أو JPG)</label><input type="file" id="brLogoFile" accept="image/*" onchange="pickBrandLogo()">
-      ${BRAND.logo?`<p style="margin:10px 0 0"><button class="btn sm sec" onclick="clearBrandLogo()">استعادة شعار البصمة الافتراضي</button></p>`:''}
-    </section></div>`);
-}
-
-function vPerm(){
-  const rs=Object.keys(ROLES);
-  const rows=Object.keys(P).map(p=>`<tr><td class="wr">${P[p]}</td>${rs.map(r=>{
-    const locked=(r==='admin'&&p==='perm.manage')||(ADMIN_ONLY_PERMS.includes(p)&&r!=='admin')||(p==='chat.manage'&&r==='bm');
-    return `<td class="c"><input type="checkbox" aria-label="${P[p]} لـ ${ROLES[r]}" ${(RP[r]||[]).includes(p)?'checked':''} ${locked?'disabled':''} onchange="tgl('${r}','${p}')"></td>`;
-  }).join('')}</tr>`).join('');
-  return pg('الصلاحيات (مدير النظام فقط)','تحكم فعلي ومباشر فيما يراه وينفذه كل دور وظيفي',`<p class="note">الصلاحيات الحساسة حصرية لمدير النظام. العطل الرسمية مخصصة للموارد البشرية افتراضياً، ومدير الفرع لا يستقبل دردشات الموظفين.</p><section class="card"><div class="tw"><table><tr><th>الصلاحية</th>${rs.map(r=>`<th class="c">${ROLES[r]}</th>`).join('')}</tr>${rows}</table></div></section>`);
-}
-
-function vSec(){
-  const n=(k,l,a,b)=>`<label>${l}</label><input type="number" min="${a}" max="${b}" value="${SEC[k]}" onchange="setSec('${k}',this.value)">`,c=(k,l)=>`<label><input type="checkbox" ${SEC[k]?'checked':''} onchange="setSec('${k}',this.checked)">${l}</label>`;
-  const tab=tabOf('sec','geo');
-  return pg('الحماية والـ GPS (مدير النظام فقط)','ضوابط الدخول والتشديد على التحقق الجغرافي وربط الأجهزة',
-    renderTabs('sec',[['geo','تشديد الـ GPS وحماية التسجيل'],['auth','سياسة الدخول والخصوصية']],tab)+
-    (tab==='geo'?`<section class="card"><h2>حماية التسجيل والتشديد على الـ GPS</h2>${c('requireGpsOn','عدم السماح بالتحضير نهائياً إلا إذا كان الموقع (GPS) قيد التشغيل')}${n('maxGpsAcc','أقصى هامش خطأ مقبول لإشارة GPS (متر — يرفض الإشارات الضعيفة)',20,500)}${c('bindDev','ربط كل موظف بجهاز واحد فقط (بصمة جهاز فريدة + رسالة نظام)')}${c('blockMock','رفض التسجيل عند اكتشاف تزييف الموقع')}${c('outCheck','تطبيق شروط الـ GPS والجهاز على الانصراف أيضاً')}<label for="gm">شرط الموقع والشبكة</label><select id="gm" onchange="setSec('geoMode',this.value)"><option value="gps_only" ${SEC.geoMode==='gps_only'?'selected':''}>الموقع الجغرافي (GPS) فقط — موصى به للعمل الفعلي</option><option value="both" ${SEC.geoMode==='both'?'selected':''}>الموقع الجغرافي وشبكة الفرع معاً</option><option value="net_only" ${SEC.geoMode==='net_only'?'selected':''}>شبكة الفرع (Wi-Fi) فقط</option><option value="any" ${SEC.geoMode==='any'?'selected':''}>الموقع الجغرافي أو شبكة الفرع (أيهما متاح)</option></select></section>`
-    :`<section class="card"><h2>سياسة الدخول والخصوصية</h2>${n('minPw','أقل طول لكلمة المرور',6,32)}${n('maxFails','محاولات الدخول الفاشلة قبل القفل',2,10)}${n('idle','إنهاء الجلسة بعد الخمول (دقيقة)',1,60)}<p class="mu sm">يُطلب من كل مستخدم جديد الموافقة على سياسة الخصوصية ولوائح العمل في أول تسجيل دخول فقط.</p></section>`));
-}
-
-function vAud(){
-  const tab=tabOf('aud','att');
-  return pg('السجل','سجلات المحاولات المرفوضة وإجراءات النظام في تبويبات منفصلة',
-    renderTabs('aud',[['att','محاولات التسجيل المرفوضة',AT.length||0],['sys','إجراءات النظام']],tab)+
-    (tab==='att'?`<section class="card"><h2>محاولات التسجيل المرفوضة</h2><div class="tw"><table><tr><th>التاريخ</th><th>الوقت</th><th>الموظف</th><th>السبب</th></tr>${AT.map(a=>`<tr><td>${esc(a.d||'—')}</td><td>${esc(a.t)}</td><td>${esc(a.emp)}</td><td class="wr">${esc(a.why)}</td></tr>`).join('')||'<tr><td colspan="4" class="mu">لا توجد محاولات مرفوضة.</td></tr>'}</table></div></section>`
-    :`<section class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h2 style="margin:0">إجراءات النظام (${AUD.length} سجل)</h2><button class="btn sm ${S.showAud?'sec':''}" onclick="S.showAud=!S.showAud;render()">${S.showAud?'إخفاء سجل إجراءات النظام':'فتح سجل إجراءات النظام'}</button></div>${S.showAud?`<div class="tw" style="margin-top:12px"><table><tr><th>التاريخ</th><th>الوقت</th><th>المنفّذ</th><th>الإجراء</th></tr>${AUD.map(a=>`<tr><td>${esc(a.d||'—')}</td><td>${esc(a.t)}</td><td>${esc(a.w)}</td><td class="wr">${esc(a.a)}</td></tr>`).join('')}</table></div>`:'<p class="mu sm" style="margin:10px 0 0">اضغط على زر «فتح سجل إجراءات النظام» لاستعراض السجل التفصيلي.</p>'}</section>`));
-}
-
-const SQL_SETUP=`create table if not exists public.app_state (
-  id text primary key,
-  data jsonb not null,
-  updated_at timestamptz not null default now()
-);
-alter table public.app_state disable row level security;`;
-
-function vData(){
-  const tab=tabOf('data','cloud');
-  return pg('البيانات والمزامنة السحابية (مدير النظام فقط)','ربط مجاني مع Supabase للمزامنة اللحظية من عدة أجهزة وأماكن، والنسخ الاحتياطي',
-    renderTabs('data',[['cloud','المزامنة السحابية اللحظية (مجاناً)'],['backup','النسخ الاحتياطي وإعادة التهيئة']],tab)+
-    (tab==='cloud'?`<section class="card"><h2>الربط مع Supabase المجاني (مزامنة لحظية كل 5 ثوانٍ)</h2>
-      <p class="note ${CLOUD.enabled?'ok-box':''}">حالة الاتصال الحالية: <b>${esc(CLOUD.status)}</b>${CLOUD.lastSync?' — آخر مزامنة: '+CLOUD.lastSync:''}</p>
-      <label for="cUrl">رابط المشروع (Project URL)</label><input id="cUrl" dir="ltr" value="${esc(CLOUD.url)}" placeholder="https://xxxxx.supabase.co">
-      <label for="cKey">المفتاح العام (Anon Public Key)</label><input id="cKey" dir="ltr" value="${esc(CLOUD.key)}" placeholder="eyJhbGciOi...">
-      <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="connectCloud()">اختبار وحفظ وتفعيل المزامنة</button>${CLOUD.enabled?`<button class="btn sec" onclick="cloudPull(false)">مزامنة الآن</button><button class="btn danger" onclick="disconnectCloud()">إيقاف المزامنة</button>`:''}</p>
-      <h3 class="h3">كود تجهيز الجدول (يُنسخ مرة واحدة في SQL Editor داخل Supabase)</h3>
-      <div class="codebox">${esc(SQL_SETUP)}</div>
-    </section>`
-    :`<section class="card"><h2>نسخة احتياطية</h2><p class="mu sm">سجلات الحضور: ${REC.length}، الموظفون: ${EM.length}، طلبات الإجازة: ${LV.length}، الرسائل: ${MSG.length}.</p><button class="btn" onclick="exportData()">تصدير ملف JSON</button></section><section class="card"><h2>استيراد نسخة</h2><input type="file" id="imp" accept=".json,application/json" onchange="importData()" aria-label="ملف النسخة الاحتياطية"></section><section class="card"><h2>إعادة تهيئة النظام</h2><button class="btn sec" onclick="resetData()">مسح البيانات والبدء من الصفر</button></section>`));
-}
-
-function vSim(){
-  return pg('محاكاة التجربة (مدير النظام فقط)','الوضع الافتراضي يعمل بالـ GPS والوقت الحقيقيين — فعّل المحاكاة فقط عند الاختبار',
-    `<section class="card"><label style="font-weight:700;color:var(--ink)"><input type="checkbox" ${S.simMode?'checked':''} onchange="S.simMode=this.checked;render()">تفعيل وضع المحاكاة (عند الإيقاف يعمل النظام بالـ GPS والوقت الحقيقيين)</label></section>`+
-    (S.simMode?`<section class="card">
-      <label><input type="checkbox" ${S.gpsOn?'checked':''} onchange="S.gpsOn=this.checked;render()">خدمة الموقع (GPS) قيد التشغيل</label>
-      <label>المسافة عن الفرع: <b id="dv">${S.dist}</b> م</label><input type="range" min="0" max="500" step="5" value="${S.dist}" oninput="S.dist=+this.value;$('#dv').textContent=S.dist" aria-label="المسافة عن الفرع">
-      <label>الشبكة</label><select onchange="S.net=this.value"><option value="branch" ${S.net==='branch'?'selected':''}>شبكة الفرع</option><option value="other" ${S.net==='other'?'selected':''}>شبكة خارجية</option></select>
-      <label><input type="checkbox" ${S.mock?'checked':''} onchange="S.mock=this.checked">برنامج تزييف الموقع مفعّل</label>
-      <label><input type="checkbox" ${S.dev?'':'checked'} onchange="S.dev=!this.checked">جهاز غير مسجل</label>
-      <label for="sdt">تاريخ محاكى</label><input id="sdt" type="date" value="${S.date}" onchange="S.date=this.value;render()">
-      <label for="stm">وقت محاكى</label><input id="stm" type="time" value="${S.time}" onchange="S.time=this.value">
-    </section>`:''));
-}
-
-const REQST={pending:['بانتظار الموافقة','late'],approved:['معتمد','ok'],rejected:['مرفوض','bad'],cancelled:['ألغاه صاحب الطلب','br']};
-const rqName=q=>q.kind==='fix'?'تصحيح حضور':'استئذان';
-function goFix(d){S.tabs.req='fix';navTo('req');const el=$('#fd');if(el)el.value=d;const r=recOf(U.id,d);if(r&&$('#fi'))$('#fi').value=r.in}
-function vReq(){
-  const tab=tabOf('req','fix');
-  const mine=REQ.filter(q=>q.emp===U.id).map(q=>`<tr><td>${rqName(q)}</td><td>${q.date}</td><td>${q.from} - ${q.to||'—'}</td><td class="wr">${bdg(REQST[q.st][0],REQST[q.st][1])}<div class="mu sm">${esc(q.reason)}${q.why?'<br>سبب الرفض: '+esc(q.why):''}</div></td><td>${q.st==='pending'?`<button class="btn sm sec" onclick="cancelReq(${q.id})">إلغاء</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5" class="mu">لا توجد طلبات بعد.</td></tr>';
-  const form=(k,t,a,b,btn,kind,max)=>`<section class="card"><h2>${t}</h2>${kind==='fix'&&!can('att.fix_past')?'<p class="note warn-box">التصحيح متاح لنفس اليوم فقط ولا يمكن تصحيح الأيام السابقة بعد انتهاء اليوم.</p>':''}<label for="${k}d">التاريخ</label><input type="date" id="${k}d" value="${today()}" ${kind==='fix'&&!can('att.fix_past')?`min="${today()}" max="${today()}"`:max?`max="${today()}"`:''}><div class="g2"><div><label for="${k}i">${a}</label><input type="time" id="${k}i"></div><div><label for="${k}o">${b}</label><input type="time" id="${k}o"></div></div><label for="${k}w">السبب (إلزامي)</label><textarea id="${k}w" rows="2"></textarea><p style="margin-bottom:0"><button class="btn" onclick="sendReq('${kind}')">${btn}</button></p></section>`;
-  const used=permUsed(U.id,today().slice(0,7));
-  return pg('التصحيح والاستئذان','تصحيح بصمة نفس اليوم أو طلب استئذان أثناء الدوام',
-    renderTabs('req',[['fix','طلب تصحيح حضور'],['perm','طلب استئذان'],['list','سجل طلباتي']],tab)+
-    (tab==='fix'?form('f','طلب تصحيح حضور','وقت الحضور الصحيح','وقت الانصراف الصحيح','إرسال طلب التصحيح','fix',1)
-    :tab==='perm'?form('p','طلب استئذان','من الساعة','إلى الساعة','إرسال طلب الاستئذان','perm',0)+`<p class="note">${POL.permMax?`استئذان هذا الشهر: ${fmtH(used)} من ${POL.permMax}:00 ساعة.`:'لا يوجد حد شهري للاستئذان.'}</p>`
-    :`<section class="card"><h2>سجل طلباتي</h2><div class="tw"><table><tr><th>النوع</th><th>التاريخ</th><th>الوقت</th><th>الحالة</th><th></th></tr>${mine}</table></div></section>`));
-}
-
-function myBroadcasts(){return BCAST.filter(b=>b.scope==='all'||(b.scope==='branch'&&b.br===U.br)||(b.scope==='emp'&&b.emp===U.id))}
-function myAttnNotifs(){if(U.role==='bm')return ATTN.filter(a=>a.br===U.br);if(U.role==='gm'||U.role==='hr'||U.role==='admin')return ATTN;return[]}
-function notes(){
-  const out=[];
-  const uc=unreadChats();if(uc)out.push({t:'لديك '+(uc===1?'رسالة جديدة':uc===2?'رسالتان جديدتان':uc+' رسائل جديدة')+' في الدردشة مع الإدارة',c:'late',go:'chat',unread:true});
-  myBroadcasts().forEach(b=>{const unread=!(b.readBy||[]).includes(U.id);out.push({t:`<b>[${esc(b.cat)}] ${esc(b.title)}:</b> ${esc(b.body)} <span class="mu sm">— ${esc(b.by)} (${b.date} ${b.time})</span>`,c:unread?'late':'br',unread})});
-  myAttnNotifs().slice(0,25).forEach(a=>{const unread=!(a.readBy||[]).includes(U.id);out.push({t:`<b>إشعار تحضير:</b> ${esc(a.msg)} <span class="mu sm">(${a.date})</span>`,c:a.msg.includes('غير مكتملة')?'bad':'ok',go:'dash',unread})});
-  LV.filter(l=>l.emp===U.id&&l.seen===false).forEach(l=>{const x=lst(l);out.push({t:'إجازة '+l.type+' ('+l.from+'): '+x[0],c:x[1],go:'lv',unread:true})});
-  REQ.filter(q=>q.emp===U.id&&q.seen===false).forEach(q=>out.push({t:rqName(q)+' ('+q.date+'): '+REQST[q.st][0],c:REQST[q.st][1],go:'req',unread:true}));
-  if(can('att.self'))missed(U.id).forEach(r=>out.push({t:'لم تسجل انصرافك يوم '+r.date+(can('att.fix_past')?'':' — انتهى اليوم ولا يمكن التصحيح'),c:'bad',fix:can('att.fix_past')?r.date:'',unread:true}));
-  const n=pendCount();if(n)out.push({t:'لديك '+n+' طلبات بانتظار قرارك',c:'late',go:'appr',unread:true});
-  delegBr(U).forEach(id=>{const b=BR.find(x=>x.id===id);out.push({t:'أنت مدير بديل لـ '+esc(b.name)+' حتى '+b.deleg.to,c:'br',go:'appr',unread:true})});
-  return out;
-}
-function unreadNotifCount(){return notes().filter(x=>x.unread).length}
-
-function vNotif(){
-  const l=notes();
-  LV.concat(REQ).forEach(x=>{if(x.emp===U.id)x.seen=true});
-  myBroadcasts().forEach(b=>{b.readBy=b.readBy||[];if(!b.readBy.includes(U.id))b.readBy.push(U.id)});
-  myAttnNotifs().forEach(a=>{a.readBy=a.readBy||[];if(!a.readBy.includes(U.id))a.readBy.push(U.id)});
-  const tabs=[['inbox','الإشعارات الواردة']];
-  if(can('notif.send'))tabs.push(['send','إرسال تنبيه جديد']);
-  const tab=tabs.some(x=>x[0]===S.tabs.notif)?S.tabs.notif:'inbox';
-  return pg('الإشعارات والتنبيهات','إشعارات التحضير ورسائل الدردشة والتنبيهات الإدارية',
-    (tabs.length>1?renderTabs('notif',tabs,tab):'')+
-    (tab==='send'?`<section class="card"><h2>إرسال تنبيه أو إشعار جديد</h2><div class="g3"><div><label for="bscope">المستهدف</label><select id="bscope" onchange="S.bScope=this.value;render()"><option value="all" ${S.bScope==='all'?'selected':''}>جميع الموظفين</option><option value="branch" ${S.bScope==='branch'?'selected':''}>فرع محدد</option><option value="emp" ${S.bScope==='emp'?'selected':''}>موظف محدد</option></select></div>${S.bScope==='branch'?`<div><label for="bbr">الفرع</label><select id="bbr">${BR.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('')}</select></div>`:S.bScope==='emp'?`<div><label for="bemp">الموظف</label><select id="bemp">${EM.filter(e=>e.on).map(e=>`<option value="${e.id}">${esc(e.name)} (${empCode(e.id)})</option>`).join('')}</select></div>`:'<div></div>'}<div><label for="bcat">التصنيف</label><select id="bcat"><option>تعميم إداري</option><option>تغيير دوام</option><option>تنبيه انضباط</option><option>إشعار عام</option></select></div></div><label for="btitle">عنوان التنبيه</label><input id="btitle" placeholder="مثال: تعديل مواعيد الدوام"><label for="bbody">نص التنبيه</label><textarea id="bbody" rows="2" placeholder="اكتب تفاصيل التنبيه هنا..."></textarea><p style="margin-bottom:0"><button class="btn" onclick="sendBroadcast()">إرسال الإشعار الآن</button></p></section>`
-    :(l.map(n=>`<div class="card per">${bdg(n.c==='bad'?'تنبيه':n.c==='ok'?'تحضير':'إشعار',n.c==='late'?'late':n.c)}<div style="flex:1">${n.t}</div>${n.fix?`<button class="btn sm sec" onclick="goFix('${n.fix}')">تصحيح</button>`:n.go?`<button class="btn sm sec" onclick="navTo('${n.go}')">فتح</button>`:''}</div>`).join('')||'<div class="card mu">لا توجد إشعارات حالياً.</div>')));
+  </div>`;
 }
 
 function vChat(){
-  if(!isChatReceiver()){
-    const roleKey=Object.hasOwn(CHAT_TARGETS,S.chatRole)?S.chatRole:'hr';
-    const thread=MSG.filter(m=>m.emp===U.id&&m.toRole===roleKey);
-    thread.forEach(m=>{m.readByEmp=true});
-    const tabs=Object.keys(CHAT_TARGETS).map(k=>[k,CHAT_TARGETS[k],MSG.filter(m=>m.emp===U.id&&m.toRole===k&&!m.readByEmp).length||0]);
-    return pg('الدردشة مع الإدارة','محادثات سرية ومستقلة — لا يطّلع عليها إلا الجهة التي تختارها فقط',
-      `<div class="tabs">${tabs.map(t=>`<button type="button" class="tab" aria-selected="${roleKey===t[0]}" onclick="S.chatRole='${t[0]}';render()">${t[1]}${t[2]?' '+bdg(t[2],'bad'):''}</button>`).join('')}</div>`+
-      `<p class="note">محادثتك هنا موجهة حصرياً إلى <b>${CHAT_TARGETS[roleKey]}</b> ولا تظهر لأي جهة أخرى ولا لمدير الفرع.</p>`+
-      `<section class="card"><div class="chat-box">${thread.map(m=>`<div class="msg ${m.fromId===U.id?'me':'them'}"><div><b>${esc(m.fromName)}</b> <span class="sm" style="opacity:.8">(${esc(m.fromRole)})</span></div><div>${esc(m.text)}</div><small>${m.date} • ${m.time}</small></div>`).join('')||'<p class="mu sm c">لا توجد رسائل بعد مع '+CHAT_TARGETS[roleKey]+'. اكتب رسالتك أدناه.</p>'}</div>
-      <div style="display:flex;gap:8px"><input id="chatIn" placeholder="اكتب رسالتك إلى ${CHAT_TARGETS[roleKey]}..." onkeydown="if(event.key==='Enter')sendChat()"><button class="btn" onclick="sendChat()">إرسال</button></div></section>`);
+  const isMgr=['hr','gm','admin'].includes(ST.profile.role);
+  if(!isMgr){
+    const rk=ST.chatRole||'hr',th=ST.chats.filter(m=>m.employee_id===ST.profile.id&&m.to_role===rk);
+    return `<h1 class="pt">الدردشة مع الإدارة</h1><p class="ps">سرية ومحمية بسياسات RLS — لا يراها إلا الجهة المختارة فقط</p>
+    <div class="tabs">${Object.keys(CHAT_TARGETS).map(k=>`<button class="tab" aria-selected="${rk===k}" onclick="ST.chatRole='${k}';render()">${CHAT_TARGETS[k]}</button>`).join('')}</div>
+    <section class="card"><div class="chat-box">${th.map(m=>`<div class="msg ${m.sender_id===ST.profile.id?'me':'them'}"><b>${esc(m.sender_name)}</b><div>${esc(m.body)}</div></div>`).join('')||'<p class="mu sm c">لا توجد رسائل بعد مع '+CHAT_TARGETS[rk]+'</p>'}</div>
+    <div style="display:flex;gap:8px"><input id="chatIn" placeholder="اكتب رسالتك إلى ${CHAT_TARGETS[rk]}..." onkeydown="if(event.key==='Enter')sendChatMsg()"><button class="btn" onclick="sendChatMsg()">إرسال</button></div></section>`;
   }
-  const myMsgs=MSG.filter(m=>m.toRole===U.role);
-  const senderIds=[...new Set(myMsgs.map(m=>m.emp))];
-  const empsWithChat=senderIds.map(emp).filter(Boolean);
-  if(!S.chatEmp||!empsWithChat.some(e=>e.id===S.chatEmp))S.chatEmp=empsWithChat[0]?empsWithChat[0].id:0;
-  const activeEmp=emp(S.chatEmp);
-  const thread=activeEmp?myMsgs.filter(m=>m.emp===activeEmp.id):[];
-  thread.forEach(m=>{m.readByMgr=true});
-  return pg('الرسائل الواردة إلى '+CHAT_TARGETS[U.role],'تظهر لك فقط المحادثات التي وجّهها الموظفون إليك خصيصاً',
-    `<div class="chat-wrap">
-      <section class="card" style="padding:12px"><h2 style="font-size:15px">المحادثات الموجهة إليك (${empsWithChat.length})</h2><div class="chat-list">${empsWithChat.map(e=>{
-        const cnt=myMsgs.filter(m=>m.emp===e.id&&!m.readByMgr).length;
-        return `<button class="chat-item ${e.id===S.chatEmp?'on':''}" onclick="S.chatEmp=${e.id};render()">${avs(e)}<div style="flex:1;min-width:0"><b style="display:block;font-size:14px">${esc(e.name)}</b><span class="mu sm">${ROLES[e.role]} • ${brn(e.br)}</span></div>${cnt?bdg(cnt,'bad'):''}</button>`;
-      }).join('')||'<p class="mu sm">لا توجد رسائل موجهة إليك حالياً.</p>'}</div></section>
-      <section class="card">${activeEmp?`<h2>محادثة خاصة مع ${esc(activeEmp.name)} <span class="mu sm">(${empCode(activeEmp.id)} — ${brn(activeEmp.br)})</span></h2><div class="chat-box">${thread.map(m=>`<div class="msg ${m.fromId===U.id?'me':'them'}"><div><b>${esc(m.fromName)}</b> <span class="sm" style="opacity:.8">(${esc(m.fromRole)})</span></div><div>${esc(m.text)}</div><small>${m.date} • ${m.time}</small></div>`).join('')}</div><div style="display:flex;gap:8px"><input id="chatIn" placeholder="اكتب ردك للموظف..." onkeydown="if(event.key==='Enter')sendChat()"><button class="btn" onclick="sendChat()">إرسال الرد</button></div>`:'<p class="mu">اختر محادثة من القائمة لعرضها والرد عليها.</p>'}</section>
-    </div>`);
+  const senders=[...new Set(ST.chats.filter(m=>m.to_role===ST.profile.role).map(m=>m.employee_id))];
+  if(!ST.chatEmp&&senders[0])ST.chatEmp=senders[0];
+  const th=ST.chats.filter(m=>m.to_role===ST.profile.role&&m.employee_id===ST.chatEmp);
+  return `<h1 class="pt">الرسائل الواردة إلى ${CHAT_TARGETS[ST.profile.role]}</h1><p class="ps">محمية بسياسات RLS على مستوى قاعدة البيانات</p>
+  <div class="g2"><section class="card"><h2>الموظفون (${senders.length})</h2>${senders.map(id=>{const p=ST.profiles.find(x=>x.id===id);return `<p><button class="btn ${ST.chatEmp===id?'':'sec'} wide" onclick="ST.chatEmp='${id}';render()">${esc(p?p.full_name:id)}</button></p>`}).join('')||'<p class="mu sm">لا توجد رسائل واردة.</p>'}</section>
+  <section class="card"><div class="chat-box">${th.map(m=>`<div class="msg ${m.sender_id===ST.profile.id?'me':'them'}"><b>${esc(m.sender_name)}</b><div>${esc(m.body)}</div></div>`).join('')||'<p class="mu sm c">اختر محادثة للرد.</p>'}</div>
+  <div style="display:flex;gap:8px"><input id="chatIn" placeholder="اكتب ردك..." onkeydown="if(event.key==='Enter')sendChatMsg()"><button class="btn" onclick="sendChatMsg()">إرسال الرد</button></div></section></div>`;
 }
 
-function delegCard(){
-  const list=BR.filter(canDeleg);if(!list.length)return'';
-  const mine=list.find(b=>b.id===S.dbr)||list.find(b=>b.id===U.br)||list[0],d=mine.deleg&&mine.deleg.to>=today()?mine.deleg:null;
-  return `<section class="card"><h2>المدير البديل</h2><p class="mu sm" style="margin-top:0">يمنح موظفاً صلاحية الموافقة الأولى والاستئذان لموظفي الفرع خلال فترة محددة.</p>${list.length>1?`<label for="dgb">الفرع</label><select id="dgb" onchange="S.dbr=+this.value;render()">${list.map(b=>`<option value="${b.id}" ${b===mine?'selected':''}>${esc(b.name)}</option>`).join('')}</select>`:''}${d?`<p class="note" style="margin-top:10px">${esc(emp(d.emp).name)} من ${d.from} إلى ${d.to} <button class="btn sm sec" onclick="clearDeleg(${mine.id})">إلغاء التعيين</button></p>`:''}<div class="g3"><div><label for="dge">الموظف</label><select id="dge">${EM.filter(e=>e.on&&e.br===mine.id&&e.id!==U.id).map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('')}</select></div><div><label for="dgf">من</label><input type="date" id="dgf" value="${today()}"></div><div><label for="dgt">إلى</label><input type="date" id="dgt" value="${addDays(today(),7)}"></div></div><p style="margin-bottom:0"><button class="btn sm" onclick="setDeleg(${mine.id})">تعيين</button></p></section>`;
-}
-function reqCard(){
-  const l=pendingReqs();
-  return `<section class="card"><h2>طلبات التصحيح والاستئذان</h2><div class="tw"><table><tr><th>الموظف</th><th>النوع</th><th>التاريخ والوقت</th><th>السبب</th><th>سبب الرفض</th><th>القرار</th></tr>${l.map(q=>{const r=recOf(q.emp,q.date);return `<tr><td>${esc(emp(q.emp).name)}</td><td>${rqName(q)}</td><td>${q.date}<br>${q.from} - ${q.to||'—'}${q.kind==='fix'?`<div class="mu sm">الحالي: ${r?r.in+' - '+(r.out||'—'):'لا يوجد سجل'}</div>`:''}</td><td class="wr">${esc(q.reason)}</td><td><input id="rq${q.id}" placeholder="سبب الرفض إن رفضت"></td><td><button class="btn sm" onclick="decideReq(${q.id},true)">موافقة</button> <button class="btn sm sec" onclick="decideReq(${q.id},false)">رفض</button></td></tr>`}).join('')||'<tr><td colspan="6" class="mu">لا توجد طلبات بانتظارك.</td></tr>'}</table></div></section>`;
-}
-function revokeCard(){
-  if(!can('leave.l2'))return'';const l=LV.filter(x=>x.st==='approved'&&x.to>=today()&&x.emp!==U.id);
-  return `<section class="card"><h2>إجازات معتمدة سارية أو قادمة</h2><div class="tw"><table><tr><th>الموظف</th><th>النوع</th><th>الفترة</th><th>سبب الإلغاء</th><th></th></tr>${l.map(x=>`<tr><td>${esc(emp(x.emp).name)}</td><td>${x.type}</td><td>${x.from} إلى ${x.to} (${x.days})</td><td><input id="rv${x.id}" placeholder="إلزامي"></td><td><button class="btn sm sec" onclick="revoke(${x.id})">${x.from>=today()?'إلغاء الإجازة':'قطع الإجازة'}</button></td></tr>`).join('')||'<tr><td colspan="5" class="mu">لا توجد.</td></tr>'}</table></div></section>`;
+function vDash(){
+  const td=localISO(new Date()),rows=ST.profiles.map(p=>{
+    const r=ST.att.find(x=>x.employee_id===p.id&&x.work_date===td),b=ST.branches.find(x=>x.id===p.branch_id);
+    return `<tr><td><b>${esc(p.full_name)}</b><div class="mu sm">${esc(p.emp_code||'')}</div></td><td>${b?esc(b.name):'—'}</td><td>${r?r.check_in:'—'}</td><td>${r&&r.check_out?r.check_out:'—'}</td><td>${r?r.incomplete_period?bdg('فترة غير مكتملة ('+fmtEarlyAr(r.early_min)+')','bad'):r.status==='late'?bdg('متأخر '+r.late_min+' د','late'):bdg('حاضر','ok'):bdg('لم يسجل','bad')}</td><td>${r&&r.gps_dist_m!=null?r.gps_dist_m+' م':'—'}</td></tr>`;
+  }).join('');
+  return `<h1 class="pt">${ST.profile.role==='gm'?'لوحة الإدارة العامة':'لوحة المتابعة اللحظية'}</h1><p class="ps">مزامنة فورية من قاعدة بيانات PostgreSQL عبر Supabase Realtime</p>
+  <section class="card"><div class="tw"><table><tr><th>الموظف</th><th>الفرع</th><th>الحضور</th><th>الانصراف</th><th>الحالة</th><th>مسافة GPS</th></tr>${rows||'<tr><td colspan="6" class="mu">لا توجد سجلات بعد.</td></tr>'}</table></div></section>`;
 }
 
-function vEmpDetailReport(){
-  const pool=scope(),selEmp=pool.find(e=>e.id===S.payEmp)||null,f=payFrom(),t=payTo();
-  const qList=S.payEmpQ.trim()?pool.filter(e=>matchEmp(e,S.payEmpQ)):pool;
-  let body='';
-  if(selEmp){
-    const s=sumUp(histRange(selEmp,f,t)),rate=s.n?Math.round((s.pres-s.late)/s.n*100)+'%':'—';
-    const pm=REQ.filter(q=>q.kind==='perm'&&q.st==='approved'&&q.emp===selEmp.id&&q.date>=f&&q.date<=t).reduce((a,q)=>a+toMin(q.to)-toMin(q.from),0);
-    const lvs=LV.filter(l=>l.emp===selEmp.id),sc=schOf(selEmp);
-    const bars=s.h.slice().reverse().map(x=>`<div class="bar ${x.st==='absent'?'ab':''}" title="${dl(x.d)}"><i style="${x.st==='absent'?'':'height:'+Math.min(100,x.m*2)+'%'}"></i><span>${x.d.getUTCDate()}</span></div>`).join('');
-    const rows=s.h.map(x=>`<tr><td>${dl(x.d)}</td><td>${x.i}${x.gps?`<div class="mu sm">GPS: ${x.gps.dist} م</div>`:''}</td><td>${x.o}</td><td class="wr">${x.st==='absent'?bdg('غياب','bad'):x.st==='leave'?bdg('إجازة '+x.type,'br'):x.st==='late'?bdg('تأخير '+x.m+' د','late'):bdg('حضور','ok')}${x.early?' '+bdg('فترة غير مكتملة — قبل الدوام بـ '+fmtEarlyAr(x.early),'bad'):''}${x.man?' '+bdg('مصحح يدوياً','br'):''}</td><td>${x.ot?fmtH(x.ot):'—'}</td></tr>`).join('')||'<tr><td colspan="5" class="mu">لا توجد سجلات في هذه الفترة.</td></tr>';
-    body=`<section class="card"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div class="avl" style="margin:0;width:62px;height:62px">${av(selEmp)}</div><div style="flex:1"><b style="font-size:18px">${esc(selEmp.name)}</b><div class="mu sm">${empCode(selEmp.id)} • ${brn(selEmp.br)} • ${esc(selEmp.title)} • الدوام ${sc.start} إلى ${sc.end}</div></div><button class="btn sm ac" onclick="printEmpPDF(${selEmp.id})">طباعة / حفظ التقرير المفصّل PDF</button></div></section>
-    <div class="kpis">${kp(s.pres,'أيام حضور','ok')}${kp(s.abs,'أيام غياب','bd')}${kp(rate,'نسبة الالتزام','ok')}${kp(s.late+' ('+s.min+' د)','مرات ودقائق التأخير','lt')}${kp(s.early+' ('+s.earlyMin+' د)','فترات غير مكتملة','bd')}${kp(fmtH(s.ot),'ساعات إضافية','br')}${kp(pm+' د','استئذان معتمد','br')}${kp(selEmp.bal['سنوية'],'رصيد السنوية','ok')}</div>
-    <section class="card"><h2>الرسم البياني للتأخير والغياب اليومي (${f} إلى ${t})</h2><div class="bars">${bars}</div></section>
-    <section class="card"><h2>سجل الحضور والانصراف المفصّل</h2><div class="tw"><table><tr><th>اليوم</th><th>الحضور وGPS</th><th>الانصراف</th><th>الحالة والملاحظات</th><th>الإضافي</th></tr>${rows}</table></div></section>
-    <section class="card"><h2>إجازات الموظف ونقله الإداري</h2>${lvs.length?`<div class="tw"><table><tr><th>النوع</th><th>الفترة</th><th>الأيام</th><th>الموافقة الأولى</th><th>الموافقة النهائية</th><th>الحالة</th></tr>${lvs.map(l=>{const x=lst(l);return `<tr><td>${l.type}</td><td>${l.from} إلى ${l.to}</td><td>${l.days}</td><td>${l.by1?esc(l.by1):'—'}</td><td>${l.by2?esc(l.by2):l.rej?'رفض: '+esc(l.rej.by):'—'}</td><td>${bdg(x[0],x[1])}</td></tr>`}).join('')}</table></div>`:'<p class="mu sm">لا توجد طلبات إجازة مسجلة.</p>'}${(selEmp.transfers||[]).length?`<h3 class="h3">سجل النقل الإداري</h3><ul class="sl sm">${selEmp.transfers.map(x=>`<li>${x.date}: من ${x.from} إلى ${x.to} — <b>القرار:</b> ${esc(x.decision)}</li>`).join('')}</ul>`:''}</section>`;
-  }else body='<section class="card"><p class="mu sm" style="margin:0">اختر موظفاً من القائمة أعلاه لاستعراض تقريره الإحصائي المفصّل وطباعته بصيغة PDF.</p></section>';
-  return `<section class="card"><h2>اختيار الموظف لعرض تقريره المفصّل</h2><div class="g3"><div><label for="paySearch">بحث سريع (اسم / جوال / رقم وظيفي)</label><input id="paySearch" placeholder="ابحث لتصفية القائمة..." value="${esc(S.payEmpQ)}" oninput="S.payEmpQ=this.value;render()"></div><div><label for="payEmpSel">الموظف</label><select id="payEmpSel" onchange="S.payEmp=+this.value;render()"><option value="0">— اختر الموظف —</option>${qList.map(e=>`<option value="${e.id}" ${S.payEmp===e.id?'selected':''}>${esc(e.name)} (${empCode(e.id)} — ${brn(e.br)})</option>`).join('')}</select></div><div class="g2"><div><label for="r1e">من</label><input type="date" id="r1e" value="${f}" onchange="setRange('pf',this.value)"></div><div><label for="r2e">إلى</label><input type="date" id="r2e" value="${t}" max="${today()}" onchange="setRange('pt',this.value)"></div></div></div></section>${body}`;
+function vLv(){
+  const mine=ST.leaves.filter(l=>l.employee_id===ST.profile.id).map(l=>`<tr><td>${esc(l.leave_type)}</td><td>${l.from_date} إلى ${l.to_date}</td><td>${esc(l.reason)}</td><td>${bdg(l.status,'br')}</td></tr>`).join('');
+  return `<h1 class="pt">إجازاتي</h1><section class="card"><h2>طلب إجازة جديد</h2><label for="lt">النوع</label><select id="lt"><option>سنوية</option><option>مرضية</option><option>طارئة</option><option>أخرى</option></select><div class="g2"><div><label for="lf">من</label><input type="date" id="lf"></div><div><label for="lto">إلى</label><input type="date" id="lto"></div></div><label for="lr">السبب</label><textarea id="lr" rows="2"></textarea><p style="margin-bottom:0"><button class="btn" onclick="submitLeave()">إرسال الطلب</button></p></section>
+  <section class="card"><h2>سجل طلباتي</h2><div class="tw"><table><tr><th>النوع</th><th>الفترة</th><th>السبب</th><th>الحالة</th></tr>${mine||'<tr><td colspan="4" class="mu">لا توجد طلبات.</td></tr>'}</table></div></section>`;
 }
 
-function vPay(){
-  const tabs=[['monthly','جدول التقرير الشهري']];
-  if(can('report.emp_pdf'))tabs.push(['emp','تقرير إحصائي مفصّل عن موظف']);
-  const tab=tabs.some(x=>x[0]===S.tabs.pay)?S.tabs.pay:'monthly';
-  return pg('التقارير والإحصائيات','التقرير الشهري الشامل والتقارير الفردية المفصّلة للموظفين',
-    (tabs.length>1?renderTabs('pay',tabs,tab):'')+
-    (tab==='emp'?vEmpDetailReport():
-    `<section class="card"><div class="g3"><div><label for="r1">من</label><input type="date" id="r1" value="${payFrom()}" onchange="setRange('pf',this.value)"></div><div><label for="r2">إلى</label><input type="date" id="r2" value="${payTo()}" max="${today()}" onchange="setRange('pt',this.value)"></div>${can('team.all')?`<div><label>الفرع</label>${brSel()}</div>`:''}</div><p style="margin-bottom:0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="payCSV()">تصدير CSV (Excel)</button><button class="btn sm sec" onclick="payDoc()">تنزيل نسخة للطباعة و PDF</button></p></section>
-    <section class="card"><div class="tw">${payTable()}</div><p class="mu sm">السجلات تبدأ من تاريخ إضافة كل موظف.</p></section>`));
+function vReq(){
+  const td=localISO(new Date());
+  return `<h1 class="pt">التصحيح والاستئذان</h1><section class="card"><h2>طلب تصحيح حضور (نفس اليوم فقط)</h2><p class="note warn-box">مفروض أمنياً في قاعدة البيانات (RLS): لا يمكن طلب تصحيح ليوم سابق بعد انتهاء اليوم.</p><label for="fd">التاريخ</label><input type="date" id="fd" value="${td}" min="${td}" max="${td}"><div class="g2"><div><label for="fi">الحضور</label><input type="time" id="fi"></div><div><label for="fo">الانصراف</label><input type="time" id="fo"></div></div><label for="fw">السبب</label><textarea id="fw" rows="2"></textarea><p style="margin-bottom:0"><button class="btn" onclick="submitCorrection()">إرسال طلب التصحيح</button></p></section>`;
 }
 
-function vPol(){
-  const n=(k,l,v)=>`<div><label>${l}</label><input type="number" min="0" value="${v}" onchange="setPol('${k}',this.value)"></div>`;
-  const tab=tabOf('pol','rules');
-  return pg('سياسة الإجازات','الاستحقاق السنوي والترحيل وحدود الطلبات',
-    renderTabs('pol',[['rules','الاستحقاق وحدود الطلبات'],['renew','تجديد الأرصدة السنوي']],tab)+
-    (tab==='rules'?`<section class="card"><h2>الاستحقاق السنوي (أيام)</h2><div class="g3">${LTYPES.slice(0,3).map(k=>n(k,k,POL.ent[k])).join('')}</div><div class="g3">${n('carry','أقصى ترحيل من السنوية',POL.carry)}${n('permMax','حد الاستئذان الشهري بالساعات (0 بلا حد)',POL.permMax)}${n('sickDocDays','إلزام التقرير الطبي من عدد أيام (0 اختياري)',POL.sickDocDays)}</div></section>`
-    :`<section class="card"><h2>تجديد الأرصدة</h2><p class="mu sm" style="margin-top:0">آخر سنة مجددة: ${POL.renewed}.</p><div class="tw"><table><tr><th>الموظف</th><th>السنوية الآن</th><th>بعد التجديد</th></tr>${EM.filter(e=>e.on).map(e=>`<tr><td>${esc(e.name)}</td><td>${e.bal['سنوية']}</td><td>${renewed(e,'سنوية')}</td></tr>`).join('')}</table></div><p><button class="btn" onclick="renew()">تجديد أرصدة سنة ${POL.renewed+1}</button></p></section>`));
-}
-function impCard(){
-  const r=S.imp;
-  return `<section class="card"><h2>استيراد موظفين من Excel (ملف CSV)</h2><p class="mu sm">نزّل القالب وعبّئه ثم احفظه بصيغة CSV UTF-8.</p><p><button class="btn sm sec" onclick="impTemplate()">تنزيل القالب</button></p><input type="file" id="empf" accept=".csv,text/csv" onchange="readImport()" aria-label="ملف الموظفين">${r?(r.errors.length?`<p class="err">صحّح الأخطاء وأعد الرفع:</p><ul class="sl">${r.errors.slice(0,30).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<div class="tw"><table><tr><th>الاسم</th><th>المستخدم</th><th>الفرع</th><th>النوع</th></tr>${r.rows.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.user}</td><td>${brn(x.br)}</td><td>${ROLES[x.role]}</td></tr>`).join('')}</table></div><p><button class="btn" onclick="doImport()">إضافة ${r.rows.length} موظفين</button></p>`):''}${S.creds?'<p class="note" style="margin-top:12px">نزّل كلمات المرور المؤقتة الآن. <button class="btn sm" onclick="saveCreds()">تنزيل كلمات المرور</button></p>':''}</section>`;
+function vNotif(){
+  return `<h1 class="pt">الإشعارات والتنبيهات</h1>${ST.notifs.map(n=>`<div class="card per">${bdg(esc(n.category),'br')}<div style="flex:1"><b>${esc(n.title)}:</b> ${esc(n.body)}</div></div>`).join('')||'<div class="card mu">لا توجد إشعارات حالياً.</div>'}`;
 }
 
-const V={notif:vNotif,req:vReq,pay:vPay,pol:vPol,data:vData,att:vAtt,rep:vRep,lv:vLv,prof:vProf,dash:vDash,appr:vAppr,emps:vEmps,brs:vBrs,sch:vSch,perm:vPerm,sec:vSec,aud:vAud,sim:vSim,chat:vChat,brand:vBrand};
+function vBrand(){
+  return `<h1 class="pt">هوية الشركة (مدير النظام فقط)</h1><section class="card"><label for="brName">اسم الشركة</label><input id="brName" value="${esc(ST.tenant.name)}"><label for="brSub">الوصف</label><input id="brSub" value="${esc(ST.tenant.subtitle||'')}"><p style="margin-bottom:0"><button class="btn" onclick="saveBranding()">حفظ سحابياً</button></p></section>`;
+}
 
-/* ---------- شاشة تسجيل الدخول النظيفة (اسم المستخدم وكلمة المرور فقط) ---------- */
 function loginV(){
-  return `<div class="lgn">
-    <svg class="bgf" viewBox="0 0 24 24" width="560" height="560" fill="none" stroke="currentColor" stroke-width=".55" aria-hidden="true"><path d="${I.att}"/></svg>
-    <div class="lcard">
-      <div class="fp-logo">${BRAND.logo?`<img src="${BRAND.logo}" alt="${esc(BRAND.name)}">`:ic('att',42)}</div>
-      <h1>${esc(BRAND.name)}</h1>
-      <p class="sub">${esc(BRAND.sub)}</p>
-      <div class="c"><span class="sync-pill ${CLOUD.enabled?'':'off'}">${CLOUD.enabled?'● متزامن سحابياً':'● وضع محلي'}</span></div>
-      <div onkeydown="if(event.key==='Enter')login()">
-        <label for="lu">اسم المستخدم</label><input id="lu" dir="ltr" autocomplete="username" placeholder="أدخل اسم المستخدم">
-        <label for="lp">كلمة المرور</label><input id="lp" type="password" dir="ltr" autocomplete="current-password" placeholder="أدخل كلمة المرور">
-        <div id="le" class="err" role="alert"></div>
-        <button type="button" class="btn wide" onclick="login()">تسجيل الدخول</button>
-      </div>
-    </div>
-  </div>`;
+  const ready=!!sb;
+  return `<div class="lgn"><div class="lcard">
+    <div class="fp-logo">${ST.tenant.logo_url?`<img src="${esc(ST.tenant.logo_url)}" alt="">`:'<svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4M2 12a10 10 0 0 1 18-6M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>'}</div>
+    <h1>${esc(ST.tenant.name)}</h1>
+    <p class="sub">${esc(ST.tenant.subtitle)}</p>
+    ${!ready?`<div class="note warn-box"><b>ربط مشروع Supabase (مرة واحدة):</b> الصق المفتاح العام (<code>anon / publishable key</code>) بعد تشغيل <code>schema-rls.sql</code> في مشروعك:
+      <label for="cfgUrl">Project URL</label><input id="cfgUrl" dir="ltr" value="${esc(ST.cfgUrl)}">
+      <label for="cfgKey">Anon / Publishable Key</label><input id="cfgKey" dir="ltr" value="${esc(ST.cfgKey)}" placeholder="eyJhbGciOi... أو sb_publishable_...">
+      <p style="margin:10px 0 0"><button class="btn wide" onclick="saveCfg()">حفظ وتفعيل الاتصال الآمن</button></p></div>`
+    :`<div onkeydown="if(event.key==='Enter')doLogin()">
+      <p class="note ok-box c sm">● متصل بـ Supabase Auth + RLS</p>
+      <label for="lu">البريد الإلكتروني الوظيفي</label><input id="lu" type="email" dir="ltr" autocomplete="username" placeholder="admin@company.com">
+      <label for="lp">كلمة المرور</label><input id="lp" type="password" dir="ltr" autocomplete="current-password">
+      <div id="le" class="err" role="alert"></div>
+      <button type="button" class="btn wide" onclick="doLogin()">تسجيل الدخول الآمن</button>
+    </div>`}
+  </div></div>`;
 }
 
 function shell(){
-  const needPriv=!U.privacyAccepted,lockPw=U.mustChange,locked=needPriv||lockPw;
-  const nav=NAV.filter(n=>!n[3]||any(n[3])||(n[0]==='appr'&&delegBr(U).length));
-  if(!locked&&!nav.some(n=>n[0]===S.view))S.view=nav[0][0];
-  const cur=needPriv?['priv','سياسة الخصوصية ولوائح العمل']:lockPw?['pwd','تغيير كلمة المرور']:nav.find(n=>n[0]===S.view);
-  const nt=unreadNotifCount(),uc=unreadChats();
-  const bar=locked?'':`<button class="ib" aria-label="القائمة" onclick="S.nav=!S.nav;render()">${ic('menu',24)}</button>`;
-  const ico=locked?'':`<button class="ib" aria-label="تبديل المظهر" onclick="toggleTheme()">${ic('moon',20)}</button><button class="ib" aria-label="الإشعارات" onclick="navTo('notif')">${ic('bell',22)}${nt?`<span class="bg">${nt}</span>`:''}</button><button class="ib" aria-label="تحديث" onclick="CLOUD.enabled?cloudPull(false):render()">${ic('refresh',21)}</button>`;
-  return `<header class="tb">${bar}<div class="tt">${cur[1]}</div>${ico}<button class="ib" aria-label="تسجيل الخروج" onclick="logout()">${ic('out',22)}</button></header>
-  <div class="ov ${S.nav&&!locked?'on':''}" onclick="S.nav=false;render()"></div>
-  <aside class="sb ${S.nav&&!locked?'open':''}">
-    <div class="sb-head">${avs(U)}<div style="min-width:0"><b>${esc(U.name)}</b><small>${ROLES[U.role]} • ${brn(U.br)}</small><small dir="ltr" style="opacity:.8">${esc(U.email||U.user)}</small></div></div>
-    <nav>${nav.map(n=>`<button class="ni" aria-current="${S.view===n[0]}" onclick="navTo('${n[0]}')">${ic(n[2])}<span style="flex:1">${n[1]}</span>${n[0]==='appr'&&pendCount()?bdg(pendCount(),'bad'):n[0]==='notif'&&nt?bdg(nt,'bad'):n[0]==='chat'&&uc?bdg(uc,'bad'):''}</button>`).join('')}</nav>
-    <div class="sb-foot"><span>${esc(BRAND.name)}</span><button type="button" class="btn sm sec" style="color:#E2E8F0;border-color:rgba(255,255,255,.25)" onclick="openModal('privModal')">الخصوصية</button></div>
-  </aside>
-  <main class="mn">${needPriv?vFirstPrivacy():lockPw?vPwd():V[S.view]()}</main>`;
+  if(!ST.profile)return `<div class="ph"><section class="card c"><p>جارٍ تحميل ملفك الوظيفي...</p><button class="btn sec" onclick="doLogout()">خروج</button></section></div>`;
+  if(!ST.profile.privacy_accepted){
+    return `<div class="ph"><section class="card"><h1 class="pt">مرحباً ${esc(ST.profile.full_name)}</h1><p class="ps">موافقة أول تسجيل دخول فقط على سياسة الخصوصية ولوائح العمل:</p>${PRIV_HTML}<label style="margin:14px 0;font-weight:600;color:var(--ink)"><input type="checkbox" id="fpCheck">أوافق على جميع بنود سياسة الخصوصية وتشغيل الـ GPS</label><button class="btn wide" onclick="acceptFirstPrivacy()">أوافق والمتابعة</button></section></div>`;
+  }
+  const r=ST.profile.role;
+  const nav=[['att','الحضور'],['lv','إجازاتي'],['req','التصحيح'],['chat','الدردشة مع الإدارة'],['notif','الإشعارات']];
+  if(['bm','hr','gm','admin'].includes(r))nav.push(['dash',r==='gm'?'لوحة الإدارة العامة':'لوحة المتابعة']);
+  if(r==='admin')nav.push(['brand','هوية الشركة']);
+  const views={att:vAtt,lv:vLv,req:vReq,chat:vChat,notif:vNotif,dash:vDash,brand:vBrand};
+  const cur=nav.find(x=>x[0]===ST.view)||nav[0];ST.view=cur[0];
+  return `<header class="tb"><button class="ib" onclick="ST.nav=!ST.nav;render()" aria-label="القائمة">☰</button><div class="tt">${cur[1]}</div><button class="ib" onclick="toggleTheme()" aria-label="المظهر">◐</button><button class="ib" onclick="loadData()" aria-label="تحديث">↻</button><button class="ib" onclick="doLogout()" aria-label="خروج">⎋</button></header>
+  <div class="ov ${ST.nav?'on':''}" onclick="ST.nav=false;render()"></div>
+  <aside class="sb ${ST.nav?'open':''}"><div class="sb-head"><div><b>${esc(ST.profile.full_name)}</b><small>${ROLES[r]} • ${esc(ST.user.email)}</small></div></div><nav>${nav.map(n=>`<button class="ni" aria-current="${ST.view===n[0]}" onclick="navTo('${n[0]}')">${n[1]}</button>`).join('')}</nav><div class="sb-foot"><span>${esc(ST.tenant.name)}</span></div></aside>
+  <main class="mn">${views[ST.view]()}</main>`;
 }
 
-function render(){document.title=BRAND.name;$('#root').innerHTML=U?shell():loginV();save(false)}
-window.addEventListener('storage',ev=>{if(ev.key!==KEY||!ev.newValue)return;let d=null;try{d=JSON.parse(ev.newValue)}catch(x){}if(!validate(d))return;apply(d);if(U){const e=emp(U.id);U=e&&e.on?e:null;$('#root').innerHTML=U?shell():loginV()}});
-['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{last=Date.now()}));
-load();
-setInterval(()=>{if(CLOUD.enabled)cloudPull(true)},5000);
-setInterval(()=>{if(U&&Date.now()-last>SEC.idle*60000){aud(U.name,'إنهاء الجلسة بسبب الخمول');U=null;S.nav=false;render();toast('انتهت الجلسة بسبب الخمول. سجّل دخولك من جديد','bad')}},15000);
-render();
+function render(){$('#root').innerHTML=ST.user?shell():loginV()}
+loadCfg();
+if(initClient()){
+  sb.auth.getSession().then(({data})=>{if(data&&data.session){ST.user=data.session.user;loadData()}else render()}).catch(()=>render());
+}else render();
 </script>
 </body>
 </html>
